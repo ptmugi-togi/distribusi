@@ -62,6 +62,8 @@ use App\Http\Controllers\ReportOutstandingWOController;
 use App\Http\Controllers\NationalStockPositionController;
 use App\Http\Controllers\ClosePeriodController;
 use App\Http\Controllers\GarantieCardReleaseController;
+use App\Http\Controllers\ApPaymentController;
+use App\Http\Controllers\ReportOutstandingApPaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -508,7 +510,23 @@ Route::post('/close-period-store', [ClosePeriodController::class, 'store'])->mid
 Route::get('/garantie-card-release', [GarantieCardReleaseController::class, 'index'])->middleware('auth')->name('gr.index');
 Route::get('/garantie-card-release/create', [GarantieCardReleaseController::class, 'create'])->middleware('auth')->name('gr.create');
 Route::get('/gr/get-do', [GarantieCardReleaseController::class, 'getDo'])->name('gr.get-do');
-Route::get('/gr/get-do-detail/{id}', [GarantieCardReleaseController::class, 'getDetailDo'])->name('gr.get-detail-do');
+Route::get('/gr/get-do-detail/{id}', [GarantieCardReleaseController::class, 'getDetailDo'])->name('gr.get_detail_do');
 Route::post('/garantie-card-release/store', [GarantieCardReleaseController::class, 'store'])->middleware('auth')->name('gr.store');
 Route::get('/gr/{id}', [GarantieCardReleaseController::class, 'show'])->name('gr.show');
 Route::get('/garantie-card-release/detail/{id}', [GarantieCardReleaseController::class, 'detail'])->middleware('auth')->name('gr.detail');
+
+Route::get('/ap-payment', [ApPaymentController::class, 'index'])->middleware('auth')->name('ap_payment.index');
+Route::get('/get-currency-rate-ap/{curco}', [ApPaymentController::class, 'getCurrencyRate'])->name('get-currency-rate-ap-payment');
+Route::get('/ap-payment/get-invoices/{supno}', [ApPaymentController::class, 'getInvoicesBySupplier'])->name('ap-payment.get-invoices');
+Route::get('/ap-payment/create', [ApPaymentController::class,'create'])->middleware('auth')->name('ap_payment.create');
+Route::post('/ap-payment/store', [ApPaymentController::class,'store'])->middleware('auth')->name('ap_payment.store');
+Route::get('/ap-payment/{id}/detail', [ApPaymentController::class,'show'])->middleware('auth')->name('ap_payment.detail');
+Route::get('/ap-payment/{id}/edit', [ApPaymentController::class,'edit'])->middleware('auth')->name('ap_payment.edit');
+Route::put('/ap-payment/{id}', [ApPaymentController::class,'update'])->middleware('auth')->name('ap_payment.update');
+// Route::get('/ap-payment/previewAp/{id}', [ApPaymentController::class, 'previewAp'])->name('ap_payment.previewAp');
+// Route::get('/ap-payment/printAp/{id}', [ApPaymentController::class, 'printAp'])->name('ap_payment.printAp');
+// Route::put('/ap-payment/{id}/cancel', [ApPaymentController::class,'cancel'])->middleware('auth')->name('ap_payment.cancel');
+// Route::delete('/ap-payment/{id}/delete', [ApPaymentController::class,'destroy'])->middleware('auth')->name('ap_payment.delete');
+
+Route::get('/outstanding-ap-payment', [ReportOutstandingApPaymentController::class, 'index'])->middleware('auth')->name('outstanding_ap_payment.create');
+Route::get('/outstanding-ap-payment/preview', [ReportOutstandingApPaymentController::class, 'preview'])->middleware('auth')->name('outstanding_ap_payment.preview');

@@ -133,6 +133,11 @@
         </a>
         <ul id="fna-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
           <li>
+            <a href="{{ route('ap_payment.index') }}">
+            <i class="bi bi-circle"></i><span>AP Payment</span>
+            </a>
+          </li>
+          <li>
             <a href="{{ route('cn_dp_project.index') }}">
             <i class="bi bi-circle"></i><span>CN DP/Project</span>
             </a>
@@ -202,6 +207,13 @@
                 <li>
                   <a href="{{ route('cust_trans_history.create') }}">
                   <i class="bi bi-circle"></i><span>Customer Transaction History</span>
+                  </a>
+                </li>
+              </ul>
+              <ul id="subFna-nav" class="nav-content collapse" data-bs-parent="#fna-nav">
+                <li>
+                  <a href="{{ route('outstanding_ap_payment.create') }}">
+                  <i class="bi bi-circle"></i><span>Outstanding AP Payment List</span>
                   </a>
                 </li>
               </ul>
