@@ -528,5 +528,5 @@ Route::put('/ap-payment/{id}', [ApPaymentController::class,'update'])->middlewar
 // Route::put('/ap-payment/{id}/cancel', [ApPaymentController::class,'cancel'])->middleware('auth')->name('ap_payment.cancel');
 // Route::delete('/ap-payment/{id}/delete', [ApPaymentController::class,'destroy'])->middleware('auth')->name('ap_payment.delete');
 
-Route::get('/outstanding-ap-payment', [ReportOutstandingApPaymentController::class, 'index'])->name('outstanding_ap_payment.create');
-Route::get('/outstanding-ap-payment/preview', [ReportOutstandingApPaymentController::class, 'preview'])->name('outstanding_ap_payment.preview');
+Route::get('/outstanding-ap-payment', [ReportOutstandingApPaymentController::class, 'index'])->middleware('auth')->name('outstanding_ap_payment.create');
+Route::get('/outstanding-ap-payment/preview', [ReportOutstandingApPaymentController::class, 'preview'])->middleware('auth')->name('outstanding_ap_payment.preview');
