@@ -64,6 +64,7 @@ use App\Http\Controllers\ClosePeriodController;
 use App\Http\Controllers\GarantieCardReleaseController;
 use App\Http\Controllers\ApPaymentController;
 use App\Http\Controllers\ReportOutstandingApPaymentController;
+use App\Http\Controllers\HsCodeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -111,6 +112,14 @@ Route::get('/formc/detail/{id}', [FormCodeController::class,'show'])->middleware
 Route::get('/formc/edit/{id}', [FormCodeController::class,'edit'])->middleware('auth')->name('formc.edit');
 Route::put('/formc/update/{id}', [FormCodeController::class,'update'])->middleware('auth')->name('formc.update');
 Route::delete('/formc/delete/{id}', [FormCodeController::class,'destroy'])->middleware('auth')->name('formc.delete');
+
+Route::get('/hscode', [HsCodeController::class,'index'])->middleware('auth')->name('hscode.index');
+Route::get('/hscode/create', [HsCodeController::class,'create'])->middleware('auth')->name('hscode.create');
+Route::post('/hscode/store', [HsCodeController::class,'store'])->middleware('auth')->name('hscode.store');
+Route::get('/hscode/detail/{id}', [HsCodeController::class,'show'])->middleware('auth')->name('hscode.show');
+Route::get('/hscode/edit/{id}', [HsCodeController::class,'edit'])->middleware('auth')->name('hscode.edit');
+Route::put('/hscode/update/{id}', [HsCodeController::class,'update'])->middleware('auth')->name('hscode.update');
+Route::delete('/hscode/delete/{id}', [HsCodeController::class,'destroy'])->middleware('auth')->name('hscode.delete');
 
 // Route::get('/mpromas',[PromasController::class,'index']);
 // Route::post('/mpromas',[PromasController::class,'store']);

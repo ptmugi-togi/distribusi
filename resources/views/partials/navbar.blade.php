@@ -50,6 +50,11 @@
               </a>
           </li>
           <li>
+              <a href="{{ route('hscode.index') }}">
+              <i class="bi bi-circle"></i><span>HS Code</span>
+              </a>
+          </li>
+          <li>
               <a href="/mitype">
               <i class="bi bi-circle"></i><span>Inventory Type</span>
               </a>
