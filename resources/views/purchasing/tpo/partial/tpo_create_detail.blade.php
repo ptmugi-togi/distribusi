@@ -98,7 +98,8 @@
                 <div class="col-md-4 mt-3">
                     <label for="pphd-{{ $i }}" class="form-label">PPH (%)</label>
                     <input type="text" class="form-control" name="pphd[]" id="pphd-{{ $i }}"
-                           value="{{ old('pphd.'.$i, 0) }}">
+                        value="{{ old('pphd.'.$i, $d->pphd ?? 0) }}"
+                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                 </div>
             </div>
 

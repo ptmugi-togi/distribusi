@@ -261,8 +261,10 @@
                                                 <input type="text" class="form-control bm-input" name="bm[]" value="{{ old('bm.'.$i, $d->bm) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                                             </div>
                                             <div class="col-md-4 mt-3">
-                                                <label class="form-label">PPH</label>
-                                                <input type="text" class="form-control" name="pphd[]" value="{{ old('pphd.'.$i, $d->pphd) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                                                <label for="pphd-{{ $i }}" class="form-label">PPH (%)</label>
+                                                <input type="text" class="form-control" name="pphd[]" id="pphd-{{ $i }}"
+                                                    value="{{ old('pphd.'.$i, $d->pphd ?? 0) }}"
+                                                    oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                                             </div>
                                         </div>
 
@@ -881,8 +883,9 @@
                                     <input type="text" class="form-control bm-input" name="bm[]" value="0" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                                 </div>
                                 <div class="col-md-4 mt-3">
-                                    <label class="form-label">PPH</label>
-                                    <input type="text" class="form-control" name="pphd[]" value="0" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                                    <label for="pphd-${barangIndex}" class="form-label">PPH (%)</label>
+                                    <input type="text" class="form-control" name="pphd[]" id="pphd-${barangIndex}" value="0"
+                                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                                 </div>
                             </div>
                             <div class="row">

@@ -817,7 +817,7 @@
                                 <div class="col-md-4 mt-3">
                                     <label for="pphd-${barangIndex}" class="form-label">PPH (%)</label>
                                     <input type="text" class="form-control" name="pphd[]" id="pphd-${barangIndex}" value="0"
-                                        oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                                 </div>
                             </div>
 

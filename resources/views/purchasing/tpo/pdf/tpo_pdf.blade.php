@@ -149,7 +149,7 @@
             @foreach($tpohdr->tpodtl as $i => $d)
                 @php
                     $jumlah = $d->netpr;
-                    $pph = $jumlah * ($d->pphd / 100);
+                    $pph = round($jumlah * (($d->pphd ?? 0) / 100), 2);
                     $totalpph += $pph;
                 @endphp
                 <tr>
@@ -181,7 +181,7 @@
                     $diskon     = $tpohdr->diamt ?? 0;
                     $netamount  = round($subtotal - $diskon, 2);
                     $ppn        = round($netamount * ($tpohdr->vatax / 100), 2);
-                    $grandtotal = round($netamount + $ppn - $totalpph, 2);
+                    $grandtotal = round($netamount + $ppn + $totalpph, 2);
                 @endphp
     
                 <td style="width:60%; vertical-align:top">
@@ -208,9 +208,14 @@
                             <td>PPN @if($tpohdr->vatax != 0){{ $tpohdr->vatax }}%@endif</td>
                             <td class="right">{{ $ppn != 0 ? '' . formatNumberOnly($ppn, $tpohdr->curco) : '0' }}</td>
                         </tr>
+                        @php
+                            $uniquePph = $tpohdr->tpodtl->pluck('pphd')->map(fn($v) => (float) $v)->unique();
+                            $pphLabel  = ($uniquePph->count() === 1 && $uniquePph->first() != 0) ? $uniquePph->first() . '%' : '';
+                        @endphp
+
                         <tr>
-                            <td>PPH @if($d->pphd != 0){{ $d->pphd }}%@endif</td>
-                            <td class="right">{{ $totalpph != 0 ? '- ' . formatNumberOnly($totalpph, $tpohdr->curco) : '0' }}</td>
+                            <td>PPH {{ $pphLabel }}</td>
+                            <td class="right">{{ $totalpph != 0 ? formatNumberOnly($totalpph, $tpohdr->curco) : '0' }}</td>
                         </tr>
                         <tr>
                             <td><b>Grand Total</b></td>
