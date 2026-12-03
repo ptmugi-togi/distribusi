@@ -80,20 +80,30 @@ class PdfController extends Controller
     }
 
     // counter print
-    public function print($pono) {
-        $tpohdr = Tpohdr::where('pono', $pono)->firstOrFail();
+    public function print($pono)
+    {
+        $tpohdr = TpoHdr::with([
+            'vendor',
+            'tpodtl.mpromas',
+            'formcode',
+            'branches'
+        ])->where('pono', $pono)->firstOrFail();
 
         // increment counter total print
         DB::table('pohdr_tbl')
-        ->where('pono', $pono)
-        ->update([
-            'prctr' => DB::raw('prctr + 1')
-        ]);
+            ->where('pono', $pono)
+            ->update([
+                'prctr' => DB::raw('prctr + 1')
+            ]);
 
         $html = view('purchasing.tpo.pdf.tpo_pdf', compact('tpohdr'))->render();
 
-        
-        $mpdf = new Mpdf();
+        $mpdf = new \Mpdf\Mpdf([
+            'format' => 'A4',
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+        ]);
+
         $mpdf->SetHTMLFooter('
             <div style="text-align:right; font-size:9pt;">
                 {PAGENO}/{nbpg}
@@ -105,23 +115,34 @@ class PdfController extends Controller
         $pdfContent = $mpdf->Output("{$tpohdr->potype}-{$tpohdr->pono}.pdf", "S");
 
         return response($pdfContent)
-        ->header('Content-Type', 'application/pdf')
-        ->header('Content-Disposition', 'attachment; filename="'.$tpohdr->formc.'-'.$tpohdr->pono.'.pdf"');
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="'.$tpohdr->formc.'-'.$tpohdr->pono.'.pdf"');
     }
 
-    public function printPi($pono) {
-        $tpohdr = Tpohdr::where('pono', $pono)->firstOrFail();
+    public function printPi($pono)
+    {
+        $tpohdr = TpoHdr::with([
+            'vendor',
+            'tpodtl.mpromas',
+            'formcode',
+            'branches'
+        ])->where('pono', $pono)->firstOrFail();
 
         // increment counter total print
         DB::table('pohdr_tbl')
-        ->where('pono', $pono)
-        ->update([
-            'prctr' => DB::raw('prctr + 1')
-        ]);
+            ->where('pono', $pono)
+            ->update([
+                'prctr' => DB::raw('prctr + 1')
+            ]);
 
         $html = view('purchasing.tpo.pdf.tpo_pdf_pi', compact('tpohdr'))->render();
 
-        $mpdf = new Mpdf();
+        $mpdf = new \Mpdf\Mpdf([
+            'format' => 'A4',
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+        ]);
+
         $mpdf->SetHTMLFooter('
             <div style="text-align:right; font-size:9pt;">
                 {PAGENO}/{nbpg}
@@ -130,7 +151,7 @@ class PdfController extends Controller
         $mpdf->WriteHTML($html);
         $mpdf->SetHTMLFooterByName('myFooter', 'E_ALL');
 
-        $pdfContent = $mpdf->output("PI-{$tpohdr->pono}.pdf", "S");
+        $pdfContent = $mpdf->Output("PI-{$tpohdr->pono}.pdf", "S");
 
         return response($pdfContent)
             ->header('Content-Type', 'application/pdf')
