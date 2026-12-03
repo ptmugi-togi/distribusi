@@ -98,11 +98,6 @@
                     </div>
 
                     <div class="col-md-6 mt-3">
-                        <label for="shvia" class="form-label">Pengiriman</label><span class="text-danger"> *</span>
-                        <input type="text" class="form-control" name="shvia" id="shvia" value="{{ old('shvia') }}" required>
-                    </div>
-
-                    <div class="col-md-6 mt-3">
                         <label for="delco" class="form-label">Dikirim Ke</label><span class="text-danger"> *</span>
                         <select class="select2 form-control" name="delco" id="delco" style="width: 100%;" required>
                             <option value="" {{ old('delco') ? '' : 'selected' }} disabled selected>Silahkan pilih tujuan pengiriman</option>
@@ -135,13 +130,13 @@
                     </div>
 
                     <div class="col-md-3 mt-3">
-                        <label for="vatax" class="form-label">Tax Rate (%)</label>
+                        <label for="vatax" class="form-label">PPN (%)</label>
                         <input type="text" class="form-control" name="vatax" id="vatax" value="{{ old('vatax', 0) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                     </div>
 
                     <div class="col-md-3 mt-3">
                         <label for="stamp" class="form-label">Meterai</label>
-                        <input type="number" class="form-control" name="stamp" id="stamp" value="{{ old('stamp', 0) }}" min="0">
+                        <input type="number" class="form-control meterai" name="stamp" id="stamp" value="{{ old('stamp', 0) }}" min="0">
                     </div>
 
                     <div class="col-md-12 mt-3">
@@ -193,21 +188,21 @@
             });
         </script>
 
-        {{-- toggle HSN dari potype --}}
+        {{-- toggle pphd dari potype --}}
         <script>
             $(document).ready(function () {
-                function toggleHSBM() {
+                function togglePphd() {
                     const potype = $('#potype').val();
                     if (potype === "Import") {
-                        $('.hsn-input, .bm-input').prop('disabled', false);
+                        $('.pphd, .weigh, .meterai').prop('disabled', true).val('');
                     } else {
-                        $('.hsn-input, .bm-input').prop('disabled', true).val('');
+                        $('.pphd, .weigh, .meterai').prop('disabled', false);
                     }
                 }
 
-                toggleHSBM();
-                $('#potype').on('change', toggleHSBM);
-                window.toggleHSBM = toggleHSBM;
+                togglePphd();
+                $('#potype').on('change', togglePphd);
+                window.togglePphd = togglePphd;
             });
         </script>
 
@@ -773,7 +768,7 @@
 
                                 <div class="col-md-4 mt-3">
                                     <label for="weigh-${barangIndex}" class="form-label">Berat Barang (Kg)</label>
-                                    <input type="text" class="form-control" name="weigh[]" id="weigh-${barangIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                                    <input type="text" class="form-control weigh" name="weigh[]" id="weigh-${barangIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                                 </div>
 
                                 <div class="col-md-4 mt-3">
@@ -804,11 +799,6 @@
 
                             <div class="row">
                                 <div class="col-md-4 mt-3">
-                                    <label for="hsn-${barangIndex}" class="form-label">HS Code</label>
-                                    <input type="number" class="form-control hsn-input" name="hsn[]" id="hsn-${barangIndex}" min="0" disabled>
-                                </div>
-
-                                <div class="col-md-4 mt-3">
                                     <label for="bm-${barangIndex}" class="form-label">BM (%)</label>
                                     <input type="text" class="form-control bm-input" name="bm[]" id="bm-${barangIndex}" value="0"
                                         oninput="this.value = this.value.replace(/[^0-9.]/g, '')" disabled>
@@ -816,7 +806,7 @@
 
                                 <div class="col-md-4 mt-3">
                                     <label for="pphd-${barangIndex}" class="form-label">PPH (%)</label>
-                                    <input type="text" class="form-control" name="pphd[]" id="pphd-${barangIndex}" value="0"
+                                    <input type="text" class="form-control pphd" name="pphd[]" id="pphd-${barangIndex}" value="0"
                                         oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                                 </div>
                             </div>
@@ -838,8 +828,8 @@
 
                 new bootstrap.Collapse(document.getElementById(`barang-${barangIndex}`), { show: true });
 
-                if (typeof toggleHSBM === 'function') {
-                    toggleHSBM();
+                if (typeof togglePphd === 'function') {
+                    togglePphd();
                 }
 
                 if (typeof initSelect2Barang === 'function') {

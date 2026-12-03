@@ -51,7 +51,7 @@
 
                 <div class="col-md-4 mt-3">
                     <label for="weigh-{{ $i }}" class="form-label">Berat Barang (Kg)</label>
-                    <input type="text" class="form-control" name="weigh[]" id="weigh-{{ $i }}" value="{{ old('weigh.'.$i) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <input type="text" class="form-control weigh" name="weigh[]" id="weigh-{{ $i }}" value="{{ old('weigh.'.$i) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
 
                 <div class="col-md-4 mt-3">
@@ -84,20 +84,8 @@
 
             <div class="row">
                 <div class="col-md-4 mt-3">
-                    <label for="hsn-{{ $i }}" class="form-label">HS Code</label>
-                    <input type="number" class="form-control hsn-input" name="hsn[]" id="hsn-{{ $i }}"
-                           value="{{ old('hsn.'.$i) }}" min="0" disabled>
-                </div>
-
-                <div class="col-md-4 mt-3">
-                    <label for="bm-{{ $i }}" class="form-label">BM (%)</label>
-                    <input type="text" class="form-control bm-input" name="bm[]" id="bm-{{ $i }}"
-                           value="{{ old('bm.'.$i, 0) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" disabled>
-                </div>
-
-                <div class="col-md-4 mt-3">
                     <label for="pphd-{{ $i }}" class="form-label">PPH (%)</label>
-                    <input type="text" class="form-control" name="pphd[]" id="pphd-{{ $i }}"
+                    <input type="text" class="form-control pphd" name="pphd[]" id="pphd-{{ $i }}"
                         value="{{ old('pphd.'.$i, $d->pphd ?? 0) }}"
                         oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                 </div>
