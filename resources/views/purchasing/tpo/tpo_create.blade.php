@@ -35,7 +35,7 @@
 
                     <div class="col-md-6 mt-3">
                         <label for="pono" class="form-label">Nomor PO</label><span class="text-danger"> *</span>
-                        <input type="text" class="form-control text-uppercase" placeholder="Cth : BAxxx-2xxx" name="pono" id="pono" value="{{ strtoupper(old('pono')) }}" required>
+                        <input type="text" class="form-control text-uppercase" name="pono" id="pono" value="{{ strtoupper(old('pono')) }}" required>
                         @error('pono')
                             <span class="text-danger">
                                 <strong>{{ $message }}</strong>
@@ -62,13 +62,13 @@
                     </div>
 
                     <div class="col-md-3 mt-3">
-                        <label for="topay" class="form-label">TOP (Hari)</label><span class="text-danger"> *</span>
-                        <input type="number" class="form-control" placeholder="Cth : 30" name="topay" id="topay" value="{{ old('topay') }}" required min="0">
+                        <label for="topay" class="form-label">TOP</label><span class="text-danger"> *</span>
+                        <input type="number" class="form-control" name="topay" id="topay" value="{{ old('topay') }}" required min="0">
                     </div>
 
                     <div class="col-md-6 mt-3">
                         <label for="tdesc" class="form-label">Deskripsi TOP</label>
-                        <input type="text" class="form-control" placeholder="Cth : Bulan Kredit" name="tdesc" id="tdesc" value="{{ old('tdesc') }}">
+                        <input type="text" class="form-control" name="tdesc" id="tdesc" value="{{ old('tdesc') }}">
                     </div>
                     
                     <div class="col-md-3 mt-3">
@@ -93,10 +93,7 @@
 
                     <div class="col-md-6 mt-3">
                         <label for="freight_cost" class="form-label">Freight Cost</label>
-                        <input type="text" class="form-control" id="freight_cost_display"
-                            value="{{ old('freight_cost') ? number_format(old('freight_cost'), 2, ',', '.') : '' }}"
-                            placeholder="Cth : 1000000">
-
+                        <input type="text" class="form-control" id="freight_cost_display" value="{{ old('freight_cost') ? number_format(old('freight_cost'), 2, ',', '.') : '' }}">
                         <input type="text" name="freight_cost" id="freight_cost" value="{{ old('freight_cost') }}" hidden>
                     </div>
 
@@ -118,24 +115,38 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-4 mt-3">
-                        <label for="diper" class="form-label">Diskon (%)</label>
-                        <input type="text" class="form-control" placeholder="Cth : 1.25" name="diper" id="diper" value="{{ old('diper', 0) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
-                    </div>
-                    <div class="col-md-4 mt-3">
-                        <label for="vatax" class="form-label">Tax Rate (%)</label>
-                        <input type="text" class="form-control" placeholder="Cth : 5.5" name="vatax" id="vatax" value="{{ old('vatax', 0) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <div class="col-md-3 mt-3">
+                        <label class="form-label">Total Barang (Net Item)</label>
+                        <input type="text" class="form-control bg-light" id="gramt_display" value="Rp 0,00" readonly>
+                        <input type="hidden" name="gramt" id="gramt" value="{{ old('gramt', 0) }}">
                     </div>
 
-                    <div class="col-md-4 mt-3">
-                        <label for="stamp" class="form-label">Meterai</label>
-                        <input type="number" class="form-control" placeholder="Cth : 10000" name="stamp" id="stamp" value="{{ old('stamp', 0) }}"  min="0">
+                    <div class="col-md-3 mt-3">
+                        <label for="hdisc_display" class="form-label">Diskon Global</label>
+                        <div class="input-group">
+                            <select class="form-select" name="hdisc_type" id="hdisc_type" style="max-width: 85px;">
+                                <option value="percent" {{ old('hdisc_type', 'percent') == 'percent' ? 'selected' : '' }}>%</option>
+                                <option value="amount" {{ old('hdisc_type') == 'amount' ? 'selected' : '' }} class="curco-label">{{ old('curco', 'IDR') }}</option>
+                            </select>
+                            <input type="text" class="form-control" id="hdisc_display" value="{{ old('hdisc_type') == 'amount' ? old('diamt', 0) : old('diper', 0) }}">
+                        </div>
+                        <input type="hidden" name="diper" id="diper" value="{{ old('diper', 0) }}">
+                        <input type="hidden" name="diamt" id="diamt" value="{{ old('diamt', 0) }}">
                     </div>
+
+                    <div class="col-md-3 mt-3">
+                        <label for="vatax" class="form-label">Tax Rate (%)</label>
+                        <input type="text" class="form-control" name="vatax" id="vatax" value="{{ old('vatax', 0) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    </div>
+
+                    <div class="col-md-3 mt-3">
+                        <label for="stamp" class="form-label">Meterai</label>
+                        <input type="number" class="form-control" name="stamp" id="stamp" value="{{ old('stamp', 0) }}" min="0">
+                    </div>
+
                     <div class="col-md-12 mt-3">
                         <label for="noteh" class="form-label">Catatan</label>
-                        <textarea 
-                            type="text" class="form-control" placeholder="Cth : note" name="noteh" id="noteh" maxlength="200"
-                        >{{ old('noteh') }}</textarea>
+                        <textarea type="text" class="form-control" name="noteh" id="noteh" maxlength="200">{{ old('noteh') }}</textarea>
                         <div class="form-text text-danger text-end" style="font-size: 0.7rem;">
                             Maksimal 200 karakter
                         </div>
@@ -195,19 +206,17 @@
                 }
 
                 toggleHSBM();
-
-                // kalau ganti PO Type
                 $('#potype').on('change', toggleHSBM);
-
                 window.toggleHSBM = toggleHSBM;
             });
         </script>
 
-        {{-- filter supplier --}}
+        {{-- filter supplier + auto fill TOP --}}
         <script>
             $(document).ready(function () {
                 const $supno = $('#supno');
                 const oldSupno = "{{ old('supno') }}";
+                const oldTopay = "{{ old('topay') }}";
 
                 function loadSuppliers(potype, selectedValue = null) {
                     if (!potype) {
@@ -228,7 +237,7 @@
                                 
                                 $.each(response.data, function (key, vendor) {
                                     let isSelected = (selectedValue && selectedValue == vendor.supno) ? 'selected' : '';
-                                    options += `<option value="${vendor.supno}" ${isSelected}>${vendor.supna}</option>`;
+                                    options += `<option value="${vendor.supno}" data-topay="${vendor.topay ?? 0}" ${isSelected}>${vendor.supna}</option>`;
                                 });
 
                                 $supno.html(options).trigger('change');
@@ -241,15 +250,24 @@
                     });
                 }
 
-                // Listener saat Tipe PO diganti
                 $('#potype').on('change', function () {
                     loadSuppliers($(this).val());
                 });
 
-                // Trigger otomatis saat halaman pertama dimuat (handle old input)
+                $supno.on('change', function () {
+                    const selectedOption = $(this).find('option:selected');
+                    const topay = selectedOption.attr('data-topay');
+                    if (topay !== undefined && topay !== '') {
+                        $('#topay').val(topay);
+                    }
+                });
+
                 const initialPotype = $('#potype').val();
                 if (initialPotype) {
                     loadSuppliers(initialPotype, oldSupno);
+                    if (oldTopay !== '') {
+                        setTimeout(() => $('#topay').val(oldTopay), 300);
+                    }
                 }
             });
         </script>
@@ -265,15 +283,11 @@
                         url: `/get-currency-rate/${curco}`,
                         method: 'GET',
                         success: function (response) {
-
                             if (response.success) {
                                 const rate = parseFloat(response.crate);
 
                                 if (!isNaN(rate)) {
-                                    // isi ke hidden
                                     $('#currency_rate').val(rate);
-
-                                    // tampilkan ke display
                                     $('#currency_rate_display').val(
                                         new Intl.NumberFormat('id-ID', {
                                             style: 'currency',
@@ -303,20 +317,309 @@
             });
         </script>
 
+        {{-- Unified Currency Formatting & Discount Calculation --}}
+        <script>
+            function getLocale(currency) {
+                switch(currency) {
+                    case "CHF": return "fr-CH";
+                    case "EUR": return "de-DE";
+                    case "GBP": return "en-GB";
+                    case "IDR": return "id-ID";
+                    case "MYR": return "ms-MY";
+                    case "SGD": return "en-SG";
+                    case "USD": return "en-US";
+                    case "JPY": return "ja-JP";
+                    default: return "id-ID";
+                }
+            }
+
+            function formatCurrency(value, currency) {
+                if (value === "" || value === null || isNaN(value)) return "";
+                const cur = currency || "IDR";
+                return new Intl.NumberFormat(getLocale(cur), {
+                    style: "currency",
+                    currency: cur,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(value);
+            }
+
+            function parseRawNumber(str) {
+                if (!str) return 0;
+                let raw = str.toString().replace(/,/g, ".").replace(/[^\d.]/g, "");
+                let parts = raw.split(".");
+                let intPart = parts[0] || "0";
+                let decPart = parts[1] ? "." + parts[1].slice(0, 4) : "";
+                let val = parseFloat(intPart + decPart);
+                return isNaN(val) ? 0 : val;
+            }
+
+            function attachCurrencyFormatter(displayId, hiddenId, currencySelect, forceCurrency = null) {
+                const display = document.getElementById(displayId);
+                const hidden = document.getElementById(hiddenId);
+                if (!display || !hidden) return;
+
+                display.addEventListener("input", (e) => {
+                    let value = parseRawNumber(e.target.value);
+                    hidden.value = e.target.value.trim() !== "" ? value : "";
+                });
+
+                display.addEventListener("blur", (e) => {
+                    if (hidden.value !== "") {
+                        e.target.value = formatCurrency(hidden.value, forceCurrency || currencySelect.value);
+                    }
+                });
+
+                display.addEventListener("focus", (e) => {
+                    if (hidden.value !== "") {
+                        e.target.value = hidden.value;
+                    }
+                });
+
+                if (hidden.value !== "") {
+                    display.value = formatCurrency(hidden.value, forceCurrency || currencySelect.value);
+                }
+            }
+
+            function recalculateAllTotals() {
+                const currency = document.getElementById("currency")?.value || "IDR";
+                let gramt = 0;
+
+                document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
+                    const index = item.id.split("-")[2];
+                    const price = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
+                    const qty   = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
+                    const type  = document.getElementById(`odisc_type-${index}`)?.value || "percent";
+
+                    const odispEl = document.getElementById(`odisp-${index}`);
+                    const odisaEl = document.getElementById(`odisa-${index}`);
+                    const lineGross = price * qty;
+
+                    let odisp = parseFloat(odispEl?.value) || 0;
+                    let odisa = parseFloat(odisaEl?.value) || 0;
+
+                    if (type === "percent") {
+                        odisp = Math.min(100, Math.max(0, odisp));
+                        odisa = parseFloat((lineGross * (odisp / 100)).toFixed(2));
+                        if (odispEl) odispEl.value = odisp;
+                        if (odisaEl) odisaEl.value = odisa;
+                    } else {
+                        odisa = Math.max(0, odisa);
+                        odisp = lineGross > 0 ? parseFloat(((odisa / lineGross) * 100).toFixed(4)) : 0;
+                        if (odisaEl) odisaEl.value = odisa;
+                        if (odispEl) odispEl.value = odisp;
+                    }
+
+                    gramt += Math.max(0, lineGross - odisa);
+                });
+
+                gramt = parseFloat(gramt.toFixed(2));
+                const gramtHidden = document.getElementById("gramt");
+                const gramtDisplay = document.getElementById("gramt_display");
+                if (gramtHidden) gramtHidden.value = gramt;
+                if (gramtDisplay) gramtDisplay.value = formatCurrency(gramt, currency);
+
+                recalculateHeaderDiscount();
+            }
+
+            function recalculateHeaderDiscount() {
+                const gramt = parseFloat(document.getElementById("gramt")?.value) || 0;
+                const hType = document.getElementById("hdisc_type")?.value || "percent";
+                const diperEl = document.getElementById("diper");
+                const diamtEl = document.getElementById("diamt");
+
+                let diper = parseFloat(diperEl?.value) || 0;
+                let diamt = parseFloat(diamtEl?.value) || 0;
+
+                if (hType === "percent") {
+                    diper = Math.min(100, Math.max(0, diper));
+                    diamt = parseFloat((gramt * (diper / 100)).toFixed(2));
+                    if (diperEl) diperEl.value = diper;
+                    if (diamtEl) diamtEl.value = diamt;
+                } else {
+                    diamt = Math.max(0, diamt);
+                    diper = gramt > 0 ? parseFloat(((diamt / gramt) * 100).toFixed(4)) : 0;
+                    if (diamtEl) diamtEl.value = diamt;
+                    if (diperEl) diperEl.value = diper;
+                }
+            }
+
+            function bindDetailEvents(index) {
+                const currencySelect = document.getElementById("currency");
+                const priceInput = document.getElementById(`price-${index}`);
+                const priceHidden = document.getElementById(`priceraw-${index}`);
+                const qtyInput = document.getElementById(`poqty-${index}`);
+                const discType = document.getElementById(`odisc_type-${index}`);
+                const discDisplay = document.getElementById(`odisc_display-${index}`);
+                const odispEl = document.getElementById(`odisp-${index}`);
+                const odisaEl = document.getElementById(`odisa-${index}`);
+
+                if (priceInput && priceHidden) {
+                    priceInput.addEventListener("input", (e) => {
+                        priceHidden.value = parseRawNumber(e.target.value);
+                        recalculateAllTotals();
+                    });
+                    priceInput.addEventListener("blur", (e) => {
+                        if (priceHidden.value !== "") e.target.value = formatCurrency(priceHidden.value, currencySelect.value);
+                    });
+                    priceInput.addEventListener("focus", (e) => {
+                        if (priceHidden.value !== "") e.target.value = priceHidden.value;
+                    });
+                    if (priceHidden.value !== "") {
+                        priceInput.value = formatCurrency(priceHidden.value, currencySelect.value);
+                    }
+                }
+
+                if (qtyInput) {
+                    qtyInput.addEventListener("input", recalculateAllTotals);
+                }
+
+                if (discDisplay && discType) {
+                    discDisplay.addEventListener("input", (e) => {
+                        const val = parseRawNumber(e.target.value);
+                        if (discType.value === "percent") {
+                            odispEl.value = val;
+                        } else {
+                            odisaEl.value = val;
+                        }
+                        recalculateAllTotals();
+                    });
+
+                    discDisplay.addEventListener("blur", (e) => {
+                        if (discType.value === "amount") {
+                            const val = parseFloat(odisaEl.value) || 0;
+                            e.target.value = val > 0 ? formatCurrency(val, currencySelect.value) : "0";
+                        } else {
+                            e.target.value = parseFloat(odispEl.value) || 0;
+                        }
+                    });
+
+                    discDisplay.addEventListener("focus", (e) => {
+                        if (discType.value === "amount") {
+                            const val = parseFloat(odisaEl.value) || 0;
+                            e.target.value = val > 0 ? val : "";
+                        } else {
+                            const val = parseFloat(odispEl.value) || 0;
+                            e.target.value = val > 0 ? val : "";
+                        }
+                    });
+
+                    discType.addEventListener("change", () => {
+                        if (discType.value === "percent") {
+                            discDisplay.value = parseFloat(odispEl.value) || 0;
+                        } else {
+                            const val = parseFloat(odisaEl.value) || 0;
+                            discDisplay.value = val > 0 ? formatCurrency(val, currencySelect.value) : "0";
+                        }
+                        recalculateAllTotals();
+                    });
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const currencySelect = document.getElementById("currency");
+
+                attachCurrencyFormatter("freight_cost_display", "freight_cost", currencySelect);
+                attachCurrencyFormatter("currency_rate_display", "currency_rate", currencySelect, "IDR");
+
+                document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
+                    const index = item.id.split("-")[2];
+                    bindDetailEvents(index);
+                });
+
+                const hDiscType = document.getElementById("hdisc_type");
+                const hDiscDisplay = document.getElementById("hdisc_display");
+                const diperEl = document.getElementById("diper");
+                const diamtEl = document.getElementById("diamt");
+
+                if (hDiscDisplay && hDiscType) {
+                    hDiscDisplay.addEventListener("input", (e) => {
+                        const val = parseRawNumber(e.target.value);
+                        if (hDiscType.value === "percent") {
+                            diperEl.value = val;
+                        } else {
+                            diamtEl.value = val;
+                        }
+                        recalculateHeaderDiscount();
+                    });
+
+                    hDiscDisplay.addEventListener("blur", (e) => {
+                        if (hDiscType.value === "amount") {
+                            const val = parseFloat(diamtEl.value) || 0;
+                            e.target.value = val > 0 ? formatCurrency(val, currencySelect.value) : "0";
+                        } else {
+                            e.target.value = parseFloat(diperEl.value) || 0;
+                        }
+                    });
+
+                    hDiscDisplay.addEventListener("focus", (e) => {
+                        if (hDiscType.value === "amount") {
+                            const val = parseFloat(diamtEl.value) || 0;
+                            e.target.value = val > 0 ? val : "";
+                        } else {
+                            const val = parseFloat(diperEl.value) || 0;
+                            e.target.value = val > 0 ? val : "";
+                        }
+                    });
+
+                    hDiscType.addEventListener("change", () => {
+                        if (hDiscType.value === "percent") {
+                            hDiscDisplay.value = parseFloat(diperEl.value) || 0;
+                        } else {
+                            const val = parseFloat(diamtEl.value) || 0;
+                            hDiscDisplay.value = val > 0 ? formatCurrency(val, currencySelect.value) : "0";
+                        }
+                        recalculateHeaderDiscount();
+                    });
+                }
+
+                $('#currency').on('change', function () {
+                    const newCur = $(this).val() || "IDR";
+                    document.querySelectorAll('.curco-label').forEach(opt => opt.textContent = newCur);
+
+                    const freightHidden = document.getElementById("freight_cost");
+                    const freightDisplay = document.getElementById("freight_cost_display");
+                    if (freightHidden && freightHidden.value !== "") {
+                        freightDisplay.value = formatCurrency(freightHidden.value, newCur);
+                    }
+
+                    document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
+                        const index = item.id.split("-")[2];
+                        const priceHidden = document.getElementById(`priceraw-${index}`);
+                        const priceInput = document.getElementById(`price-${index}`);
+                        if (priceHidden && priceHidden.value !== "") {
+                            priceInput.value = formatCurrency(priceHidden.value, newCur);
+                        }
+
+                        const dType = document.getElementById(`odisc_type-${index}`);
+                        const dDisp = document.getElementById(`odisc_display-${index}`);
+                        const odisa = document.getElementById(`odisa-${index}`);
+                        if (dType?.value === "amount" && parseFloat(odisa?.value) > 0) {
+                            dDisp.value = formatCurrency(odisa.value, newCur);
+                        }
+                    });
+
+                    if (hDiscType?.value === "amount" && parseFloat(diamtEl?.value) > 0) {
+                        hDiscDisplay.value = formatCurrency(diamtEl.value, newCur);
+                    }
+
+                    recalculateAllTotals();
+                });
+
+                recalculateAllTotals();
+            });
+        </script>
+
         {{-- get product --}}
         <script>
             document.addEventListener("DOMContentLoaded", function () {
-
                 function initSelect2Barang(index) {
                     const selector = `#opron-${index}`;
                     const $select = $(selector);
 
                     if (!$select.length) return;
 
-                    console.log("Init Select2 untuk:", selector);
-
-                    // ambil old value dari Blade (kalau ada)
-                    const oldVal = $select.attr('data-old'); // kita isi nanti dari Blade
+                    const oldVal = $select.attr('data-old');
 
                     $select.select2({
                         placeholder: 'Silahkan pilih Barang',
@@ -355,12 +658,10 @@
                         const data = e.params.data;
                         const index = selector.split('-')[1];
 
-                        // Tambahkan atribut ke option terpilih
                         const option = $select.find('option[value="' + data.id + '"]');
                         option.attr('data-prona', data.data_prona);
                         option.attr('data-stdqu', data.data_stdqu);
 
-                        // Panggil update label
                         updateBarangLabel(index);
                     });
 
@@ -371,8 +672,6 @@
                         $(`#qty-label-${index}`).text('');
                     });
 
-
-                    // kalau ada old value, tambahkan manual ke select biar tampil
                     if (oldVal) {
                         const oldText = $select.attr('data-old-text') || oldVal;
                         const oldStdqu = $select.attr('data-old-stdqu') || '';
@@ -380,17 +679,14 @@
                         const option = new Option(oldText, oldVal, true, true);
                         $select.append(option).trigger('change');
 
-                        // update hidden field juga
                         $(`#stdqu-${index}`).val(oldStdqu);
                         $(`#qty-label-${index}`).text(oldStdqu);
                         $(`#barang-label-${index}`).text(`(${oldText})`);
                     }
                 }
 
-                // Simpan global function
                 window.initSelect2Barang = initSelect2Barang;
 
-                // Jalankan setelah semua elemen ada
                 $(window).on('load', function () {
                     $('[id^=opron-]').each(function () {
                         const id = $(this).attr('id').split('-')[1];
@@ -398,231 +694,6 @@
                     });
                 });
             });
-        </script>
-
-        {{-- formating currency input --}}
-        <script>
-            function formatCurrency(value, currency) {
-                if (!value || isNaN(value)) return "";
-                return new Intl.NumberFormat("id-ID", {
-                    style: "currency",
-                    currency: currency,
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }).format(value);
-            }
-
-            function cleanNumber(str) {
-                return str.replace(/[^0-9,.-]/g, "").replace(",", ".");
-            }
-
-            // formatter untuk single field (display + raw)
-            function attachCurrencyFormatter(displayId, hiddenId, currencySelect, forceCurrency = null) {
-                const display = document.getElementById(displayId);
-                const hidden = document.getElementById(hiddenId);
-
-                if (!display || !hidden) return;
-
-                // input -> update raw
-                display.addEventListener("input", (e) => {
-                    let raw = cleanNumber(e.target.value);
-                    let value = parseFloat(raw);
-                    hidden.value = !isNaN(value) ? value : "";
-                });
-
-                // blur -> tampilkan format
-                display.addEventListener("blur", (e) => {
-                    if (hidden.value) {
-                        e.target.value = formatCurrency(
-                            hidden.value,
-                            forceCurrency ? forceCurrency : currencySelect.value
-                        );
-                    }
-                });
-
-                // focus -> tampilkan angka mentah
-                display.addEventListener("focus", (e) => {
-                    if (hidden.value) {
-                        e.target.value = hidden.value;
-                    }
-                });
-
-                // load awal
-                if (hidden.value) {
-                    display.value = formatCurrency(
-                        hidden.value,
-                        forceCurrency ? forceCurrency : currencySelect.value
-                    );
-                }
-            }
-
-            function attachPriceEvents(input, hidden, currencySelect) {
-                input.addEventListener("input", (e) => {
-                    let raw = e.target.value.replace(/,/g, ".").replace(/[^\d.]/g, "");
-                    let parts = raw.split(".");
-                    let intPart = parts[0] || "0";
-                    let decPart = parts[1] ? "." + parts[1].slice(0, 2) : "";
-
-                    hidden.value = parseFloat(intPart + decPart);
-                });
-
-                input.addEventListener("blur", (e) => {
-                    if (hidden.value) {
-                        e.target.value = formatCurrency(hidden.value, currencySelect.value);
-                    }
-                });
-
-                input.addEventListener("focus", (e) => {
-                    if (hidden.value) {
-                        e.target.value = hidden.value;
-                    }
-                });
-            }
-
-            function initPriceFormatter() {
-                const currencySelect = document.getElementById("currency");
-
-                // Format semua price[]
-                document.querySelectorAll(".price-input").forEach((input) => {
-                    const index = input.id.split("-")[1];
-                    const hidden = document.getElementById("priceraw-" + index);
-
-                    attachPriceEvents(input, hidden, currencySelect);
-
-                    if (hidden && hidden.value) {
-                        input.value = formatCurrency(hidden.value, currencySelect.value);
-                    }
-                });
-            }
-
-            document.addEventListener("DOMContentLoaded", () => {
-                const currencySelect = document.getElementById("currency");
-
-                // init freight_cost -> ikut currency yang dipilih
-                attachCurrencyFormatter("freight_cost_display", "freight_cost", currencySelect);
-
-                // init currency_rate -> selalu pakai IDR
-                attachCurrencyFormatter("currency_rate_display", "currency_rate", currencySelect, "IDR");
-
-                // init semua price[]
-                initPriceFormatter();
-
-                // kalau currency ganti -> reformat semua field
-                $('#currency').on('change', function () {
-                    const newCurrency = $(this).val();
-
-                    // reformat freight cost
-                    const freightHidden = document.getElementById("freight_cost");
-                    const freightDisplay = document.getElementById("freight_cost_display");
-                    if (freightHidden && freightHidden.value) {
-                        freightDisplay.value = formatCurrency(freightHidden.value, newCurrency);
-                    }
-
-                    // reformat semua price
-                    document.querySelectorAll(".price-input").forEach((input) => {
-                        const index = input.id.split("-")[1];
-                        const hidden = document.getElementById("priceraw-" + index);
-                        if (hidden.value) {
-                            input.value = formatCurrency(hidden.value, newCurrency);
-                        }
-                    });
-
-                    // kurs tetap IDR
-                    const rateHidden = document.getElementById("currency_rate");
-                    const rateDisplay = document.getElementById("currency_rate_display");
-                    if (rateHidden && rateHidden.value) {
-                        rateDisplay.value = formatCurrency(rateHidden.value, "IDR");
-                    }
-                });
-            });
-        </script>
-
-        {{-- Formating currency + raw --}}
-        <script>
-            function getLocale(currency) {
-                switch(currency) {
-                    case "CHF": return "fr-CH";
-                    case "EUR": return "de-DE";
-                    case "GBP": return "en-GB";
-                    case "IDR": return "id-ID";
-                    case "MYR": return "ms-MY";
-                    case "SGD": return "en-SG";
-                    case "USD": return "en-US";
-                    case "JPY": return "ja-JP";
-                    default: return "en-US";
-                }
-            }
-
-            function formatCurrency(value, currency) {
-                if (value === "" || value === null || isNaN(value)) return "";
-                if (!currency) return value;
-
-                const locale = getLocale(currency);
-
-                return new Intl.NumberFormat(locale, {
-                    style: 'currency',
-                    currency: currency,
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }).format(value);
-            }
-
-            function attachPriceEvents(input, hidden, currencySelect) {
-                input.addEventListener("input", (e) => {
-                    const currency = currencySelect.value;
-                    let raw = e.target.value.replace(/,/g, ".").replace(/[^\d.]/g, "");
-                    let parts = raw.split(".");
-                    let intPart = parts[0] || "0";
-                    let decPart = parts[1] ? "." + parts[1].slice(0, 2) : "";
-
-                    hidden.value = parseFloat(intPart + decPart);
-                });
-
-                input.addEventListener("blur", (e) => {
-                    const currency = currencySelect.value;
-                    if (hidden.value) {
-                        e.target.value = formatCurrency(hidden.value, currency);
-                    }
-                });
-
-                input.addEventListener("focus", (e) => {
-                    if (hidden.value) {
-                        e.target.value = hidden.value; // tampilkan raw
-                    }
-                });
-            }
-
-            function initPriceFormatter() {
-                const currencySelect = document.getElementById("currency");
-                document.querySelectorAll(".price-input").forEach((input) => {
-                    const index = input.id.split("-")[1];
-                    const hidden = document.getElementById("priceraw-" + index);
-
-                    attachPriceEvents(input, hidden, currencySelect);
-
-                    // kalau ada old value -> langsung formatkan
-                    if (hidden && hidden.value) {
-                        input.value = formatCurrency(hidden.value, currencySelect.value);
-                    }
-                });
-
-                // kalau currency ganti -> reformat semua input
-                $('#currency').on('change', function () {
-                    const newCurrency = $(this).val();
-                    if (!newCurrency) return;
-
-                    document.querySelectorAll(".price-input").forEach((input) => {
-                        const index = input.id.split("-")[1];
-                        const hidden = document.getElementById("priceraw-" + index);
-                        if (hidden.value) {
-                            input.value = formatCurrency(hidden.value, newCurrency);
-                        }
-                    });
-                });
-            }
-
-            // jalankan pas load
-            document.addEventListener("DOMContentLoaded", initPriceFormatter);
         </script>
 
         {{-- Nama Accordion ambil nama produk --}}
@@ -653,12 +724,11 @@
 
         {{-- add barang --}}
         <script>
-            // Mulai dari jumlah data lama (kalau ada old input dari validasi gagal)
             let barangIndex = {{ count(old('opron', [null])) }};
 
-            // Function Tambah Barang
             function addBarang() {
                 const accordion = document.getElementById('accordionPoBarang');
+                const activeCur = document.getElementById('currency')?.value || 'IDR';
 
                 const newItem = document.createElement('div');
                 newItem.classList.add('accordion-item');
@@ -669,11 +739,9 @@
                         <button class="accordion-button collapsed" type="button"
                                 data-bs-toggle="collapse" data-bs-target="#barang-${barangIndex}"
                                 aria-expanded="false" aria-controls="barang-${barangIndex}">
-                            <span id="barang-label-${barangIndex}">
-                                {{ optional($products->firstWhere('opron', $oldOpron))->opron }}  {{ optional($products->firstWhere('opron', $oldOpron))->prona }}
-                            </span>
+                            <span id="barang-label-${barangIndex}">Barang Baru</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-danger mx-2"  onclick="removeBarang(${barangIndex})">
+                        <button type="button" class="btn btn-sm btn-danger mx-2" onclick="removeBarang(${barangIndex})">
                             <i class="bi bi-trash-fill"></i>
                         </button>
                     </h2>
@@ -689,8 +757,7 @@
 
                                 <div class="col-md-6 mt-3">
                                     <label for="price-${barangIndex}" class="form-label">Harga Barang <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="price-${barangIndex}"
-                                        placeholder="Cth : 1000000" required>
+                                    <input type="text" class="form-control price-input" id="price-${barangIndex}" required>
                                     <input type="text" name="price[]" id="priceraw-${barangIndex}" hidden>
                                 </div>
                             </div>
@@ -699,23 +766,27 @@
                                 <div class="col-md-4 mt-3">
                                     <label for="poqty-${barangIndex}" class="form-label">Qty <span class="text-danger">*</span></label>
                                     <div class="input-group">
-                                        <input type="number" class="form-control" name="poqty[]" id="poqty-${barangIndex}" min="0"
-                                            placeholder="Cth : 10" required>
-                                        <span class="input-group-text" id="qty-label-${barangIndex}">
-                                        </span>
+                                        <input type="number" class="form-control" name="poqty[]" id="poqty-${barangIndex}" min="0" required>
+                                        <span class="input-group-text" id="qty-label-${barangIndex}"></span>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4 mt-3">
                                     <label for="weigh-${barangIndex}" class="form-label">Berat Barang (Kg)</label>
-                                    <input type="text" class="form-control" name="weigh[]" id="weigh-${barangIndex}"
-                                        placeholder="Cth : 10.5" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                                    <input type="text" class="form-control" name="weigh[]" id="weigh-${barangIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                                 </div>
 
                                 <div class="col-md-4 mt-3">
-                                    <label for="odisp-${barangIndex}" class="form-label">Diskon (%)</label>
-                                    <input type="text" class="form-control" name="odisp[]" id="odisp-${barangIndex}"
-                                        placeholder="Cth : 5.5" value="0" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                                    <label for="odisc_display-${barangIndex}" class="form-label">Diskon Total Item</label>
+                                    <div class="input-group">
+                                        <select class="form-select" name="odisc_type[]" id="odisc_type-${barangIndex}" style="max-width: 85px;">
+                                            <option value="percent" selected>%</option>
+                                            <option value="amount" class="curco-label">${activeCur}</option>
+                                        </select>
+                                        <input type="text" class="form-control" id="odisc_display-${barangIndex}" value="0">
+                                    </div>
+                                    <input type="hidden" name="odisp[]" id="odisp-${barangIndex}" value="0">
+                                    <input type="hidden" name="odisa[]" id="odisa-${barangIndex}" value="0">
                                 </div>
                             </div>
 
@@ -734,18 +805,18 @@
                             <div class="row">
                                 <div class="col-md-4 mt-3">
                                     <label for="hsn-${barangIndex}" class="form-label">HS Code</label>
-                                    <input type="number" class="form-control hsn-input" name="hsn[]" id="hsn-${barangIndex}" placeholder="Cth : 123" min="0" disabled>
+                                    <input type="number" class="form-control hsn-input" name="hsn[]" id="hsn-${barangIndex}" min="0" disabled>
                                 </div>
 
                                 <div class="col-md-4 mt-3">
                                     <label for="bm-${barangIndex}" class="form-label">BM (%)</label>
-                                    <input type="text" class="form-control bm-input" name="bm[]" id="bm-${barangIndex}" placeholder="Cth : 1.5" value="0"
+                                    <input type="text" class="form-control bm-input" name="bm[]" id="bm-${barangIndex}" value="0"
                                         oninput="this.value = this.value.replace(/[^0-9.]/g, '')" disabled>
                                 </div>
 
                                 <div class="col-md-4 mt-3">
                                     <label for="pphd-${barangIndex}" class="form-label">PPH (%)</label>
-                                    <input type="text" class="form-control" name="pphd[]" id="pphd-${barangIndex}" placeholder="Cth : 11" value="0"
+                                    <input type="text" class="form-control" name="pphd[]" id="pphd-${barangIndex}" value="0"
                                         oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                                 </div>
                             </div>
@@ -753,7 +824,7 @@
                             <div class="row">
                                 <div class="col-md-12 mt-3">
                                     <label for="noted-${barangIndex}" class="form-label">Catatan</label>
-                                    <textarea class="form-control" name="noted[]" id="noted-${barangIndex}" maxlength="200" placeholder="Cth : note"></textarea>
+                                    <textarea class="form-control" name="noted[]" id="noted-${barangIndex}" maxlength="200"></textarea>
                                     <div class="form-text text-danger text-end" style="font-size: 0.7rem;">
                                         Maksimal 200 karakter
                                     </div>
@@ -765,38 +836,26 @@
 
                 accordion.appendChild(newItem);
 
-                // otomatis buka accordion yang baru dibuat
-                const collapse = new bootstrap.Collapse(document.getElementById(`barang-${barangIndex}`), { show: true });
+                new bootstrap.Collapse(document.getElementById(`barang-${barangIndex}`), { show: true });
 
-                // cek potype untuk toggle HSN dan BM
                 if (typeof toggleHSBM === 'function') {
                     toggleHSBM();
                 }
 
-                initSelect2Barang(barangIndex);
-
-
-                // panggil initSelect2Barang supaya pakai AJAX
                 if (typeof initSelect2Barang === 'function') {
                     initSelect2Barang(barangIndex);
                 }
 
-                const newPrice = document.getElementById(`price-${barangIndex}`);
-                const newHidden = document.getElementById(`priceraw-${barangIndex}`);
-                const currencySelect = document.getElementById("currency");
-
-                if (newPrice && newHidden) {
-                    attachPriceEvents(newPrice, newHidden, currencySelect);
-                }
+                bindDetailEvents(barangIndex);
 
                 barangIndex++;
             }
 
-            // Hapus Barang
             function removeBarang(index) {
                 const item = document.getElementById(`accordion-item-${index}`);
                 if (item) {
                     item.remove();
+                    recalculateAllTotals();
                 }
             }
         </script>
@@ -811,13 +870,11 @@
                 form.addEventListener('submit', function (e) {
                     e.preventDefault();
 
-                    // Jalankan validasi 
                     if (!form.checkValidity()) {
                         form.classList.add('was-validated');
                         return;
                     }
 
-                    // SweetAlert
                     Swal.fire({
                         title: 'Konfirmasi Simpan',
                         text: 'Apakah Anda yakin ingin menyimpan data Purchase Order ini?',
@@ -847,5 +904,4 @@
             });
         </script>
     @endpush
-
 @endsection

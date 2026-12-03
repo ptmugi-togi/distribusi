@@ -29,6 +29,7 @@ class TpoDtl extends Model
         'price',
         'netpr',
         'odisp',
+        'odisa',
         'edeld',
         'earrd',
         'hsn',

@@ -90,9 +90,15 @@
                 {{ $tpohdr->supno }} - {{ $tpohdr->vendor->supna ?? '' }}<br>
                 {{ $tpohdr->vendor->address ?? '' }}<br>
                 {{ $tpohdr->vendor->city ?? '' }}<br>
-                Tel: {{ $tpohdr->vendor->phone ?? '' }}<br>
-                Fax: {{ $tpohdr->vendor->fax ?? '' }}<br>
-                Attn: {{ $tpohdr->vendor->contact ?? '' }}<br>
+                @if ($tpohdr->vendor->phone != null)
+                    Tel: {{ $tpohdr->vendor->phone ?? '' }}<br>
+                @endif
+                @if ($tpohdr->vendor->fax != null)
+                    Fax: {{ $tpohdr->vendor->fax ?? '' }}<br>
+                @endif
+                @if ($tpohdr->vendor->contact != null)
+                    Attn: {{ $tpohdr->vendor->contact ?? '' }}<br>
+                @endif
             </td>
             <td class="left" style="width:33%; vertical-align:top">
                 <b>DIKIRIM KE :</b><br>
@@ -126,7 +132,7 @@
         </tr>
     </table>
     
-    <!-- Detail Barang (pakai garis) -->
+    <!-- Detail Barang -->
     <table style="margin-top:15px; overflow: wrap; flex:1">
         <thead>
             <tr>
@@ -134,28 +140,20 @@
                 <th style="width: 42%">Nama Barang</th>
                 <th style="width: 10%">Berat/Vol</th>
                 <th style="width: 12%">Harga Satuan</th>
-                <th style="width: 11%">Diskon Satuan</th>
+                <th style="width: 11%">Diskon</th>
                 <th style="width: 15%">Jumlah</th>
             </tr>
         </thead>
         <tbody>
-            @php $subtotal = 0; @endphp
-            @php $total = 0; @endphp
-            @php $pph = 0; @endphp
-            @php $ppn = 0; @endphp
             @php $totalpph = 0; @endphp
             @foreach($tpohdr->tpodtl as $i => $d)
                 @php
-                    if ($d->berat == 0) {
-                        $jumlah = ($d->price - ($d->price * ($d->odisp / 100))) * $d->poqty;
-                    } else {
-                        $jumlah = ($d->price - ($d->price * ($d->odisp / 100))) * $d->berat * $d->poqty;
-                    }
-                    $subtotal += $jumlah;
+                    $jumlah = $d->netpr;
+                    $pph = $jumlah * ($d->pphd / 100);
+                    $totalpph += $pph;
                 @endphp
-                @php $pph = $jumlah * ($d->pphd / 100); $totalpph += $pph @endphp
                 <tr>
-                    <td class="center">{{ $d->poqty }} {{ $d->mpromas->stdqu}}</td>
+                    <td class="center">{{ $d->poqty }} {{ $d->mpromas->stdqu }}</td>
                     <td>
                         {{ $d->mpromas->prona ?? '-' }}
                         @if(!empty($d->noted))
@@ -166,7 +164,7 @@
                     </td>
                     <td class="center">{{ $d->berat ?? '-' }}</td>
                     <td class="right">{{ formatNumberOnly($d->price, $tpohdr->curco) }}</td>
-                    <td class="right">{{ formatNumberOnly($d->price * ($d->odisp / 100), $tpohdr->curco) }}</td>
+                    <td class="right">{{ formatNumberOnly($d->odisa ?? 0, $tpohdr->curco) }}</td>
                     <td class="right">{{ formatNumberOnly($jumlah, $tpohdr->curco) }}</td>
                 </tr>
             @endforeach
@@ -178,11 +176,13 @@
         <div style="border-top:1px dashed #00000049; margin-bottom:10px; padding-top: 5px;"></div>
         <table class="no-border" style="margin-top:10px;">
             <tr>
-                {{-- itungan harga --}}
-                @php $diskon     = round($subtotal * ($tpohdr->diper / 100), 2); @endphp
-                @php $ppn        = round(($subtotal - $diskon) * ($tpohdr->vatax / 100), 2); @endphp
-                @php $netamount  = round($subtotal - $diskon, 2); @endphp
-                @php $grandtotal = round($subtotal - $diskon + $ppn - $totalpph, 2); @endphp
+                @php
+                    $subtotal   = $tpohdr->gramt;
+                    $diskon     = $tpohdr->diamt ?? 0;
+                    $netamount  = round($subtotal - $diskon, 2);
+                    $ppn        = round($netamount * ($tpohdr->vatax / 100), 2);
+                    $grandtotal = round($netamount + $ppn - $totalpph, 2);
+                @endphp
     
                 <td style="width:60%; vertical-align:top">
                     <b>Note :</b><br>

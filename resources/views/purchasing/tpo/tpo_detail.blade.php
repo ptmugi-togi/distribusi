@@ -61,7 +61,7 @@
 
             <div class="col-md-6 mt-3">
                 <label class="form-label">Kurs</label>
-                <input type="text" class="form-control" value="Rp {{ number_format($tpohdr->currency_rate, 2, ',', '.') }}"  disabled>
+                <input type="text" class="form-control" value="Rp {{ number_format($tpohdr->currency_rate, 2, ',', '.') }}" disabled>
             </div>
 
             <div class="col-md-6 mt-3">
@@ -81,18 +81,28 @@
 
         <div class="row">
             <div class="col-md-4 mt-3">
-                <label class="form-label">Diskon (%)</label>
-                <input type="text" class="form-control" value="{{ $tpohdr->diper }}" disabled>
+                <label class="form-label">Total Barang (Net Item)</label>
+                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->gramt ?? 0, $tpohdr->curco) }}" disabled>
             </div>
 
             <div class="col-md-4 mt-3">
+                <label class="form-label">Diskon Global (%)</label>
+                <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($tpohdr->diper ?? 0, 4, '.', ''), '0'), '.') }}%" disabled>
+            </div>
+
+            <div class="col-md-4 mt-3">
+                <label class="form-label">Diskon Global ({{ $tpohdr->curco }})</label>
+                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->diamt ?? 0, $tpohdr->curco) }}" disabled>
+            </div>
+
+            <div class="col-md-6 mt-3">
                 <label class="form-label">Tax Rate (%)</label>
                 <input type="text" class="form-control" value="{{ $tpohdr->vatax }}" disabled>
             </div>
 
-            <div class="col-md-4 mt-3">
+            <div class="col-md-6 mt-3">
                 <label class="form-label">Meterai</label>
-                <input type="text" class="form-control" value="{{ $tpohdr->stamp }}" disabled>
+                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->stamp ?? 0, 'IDR') }}" disabled>
             </div>
 
             <div class="col-md-12 mt-3">
@@ -120,27 +130,43 @@
                                 <div class="row">
                                     <div class="col-md-6 mt-3">
                                         <label class="form-label">Barang</label>
-                                        <input type="text" class="form-control" value="{{ $d->opron }} - {{ $d->mpromas->prona }}" disabled>
+                                        <input type="text" class="form-control" value="{{ $d->opron }} - {{ $d->mpromas->prona ?? '-' }}" disabled>
                                     </div>
                                     <div class="col-md-6 mt-3">
-                                        <label class="form-label">Harga</label>
-                                        <input type="text" class="form-control" value="{{ formatCurrencyDetail($d->price, $d->tpohdr->curco) }}" disabled>
+                                        <label class="form-label">Harga Satuan</label>
+                                        <input type="text" class="form-control" value="{{ formatCurrencyDetail($d->price, $tpohdr->curco) }}" disabled>
                                     </div>
                                 </div>
+
                                 <div class="row">
                                     <div class="col-md-4 mt-3">
                                         <label class="form-label">Qty</label>
-                                        <input type="text" class="form-control" value="{{ $d->poqty }}" disabled>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" value="{{ $d->poqty }}" disabled>
+                                            <span class="input-group-text">{{ $d->stdqu ?? ($d->mpromas->stdqu ?? '') }}</span>
+                                        </div>
                                     </div>
                                     <div class="col-md-4 mt-3">
                                         <label class="form-label">Berat (Kg)</label>
                                         <input type="text" class="form-control" value="{{ $d->berat }}" disabled>
                                     </div>
                                     <div class="col-md-4 mt-3">
-                                        <label class="form-label">Diskon (%)</label>
-                                        <input type="text" class="form-control" value="{{ $d->odisp }}" disabled>
+                                        <label class="form-label">Net Price (Setelah Diskon)</label>
+                                        <input type="text" class="form-control fw-bold" value="{{ formatCurrencyDetail($d->netpr ?? 0, $tpohdr->curco) }}" disabled>
                                     </div>
                                 </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mt-3">
+                                        <label class="form-label">Diskon Total Item (%)</label>
+                                        <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($d->odisp ?? 0, 4, '.', ''), '0'), '.') }}%" disabled>
+                                    </div>
+                                    <div class="col-md-6 mt-3">
+                                        <label class="form-label">Diskon Total Item ({{ $tpohdr->curco }})</label>
+                                        <input type="text" class="form-control" value="{{ formatCurrencyDetail($d->odisa ?? 0, $tpohdr->curco) }}" disabled>
+                                    </div>
+                                </div>
+
                                 <div class="row">
                                     <div class="col-md-6 mt-3">
                                         <label class="form-label">ETD</label>
@@ -151,6 +177,7 @@
                                         <input type="text" class="form-control" value="{{ $d->earrd ? date('d-m-Y', strtotime($d->earrd)) : '' }}" disabled>
                                     </div>
                                 </div>
+
                                 <div class="row">
                                     <div class="col-md-4 mt-3">
                                         <label class="form-label">HS Code</label>
@@ -165,6 +192,7 @@
                                         <input type="text" class="form-control" value="{{ $d->pphd }}" disabled>
                                     </div>
                                 </div>
+
                                 <div class="row">
                                     <div class="col-md-12 mt-3">
                                         <label class="form-label">Catatan</label>

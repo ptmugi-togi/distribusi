@@ -43,7 +43,7 @@ class TpoController extends Controller
         $vgrp = ($potype === 'Import') ? 'I' : 'L';
 
         $vendors = Mvendor::where('vgrp', $vgrp)
-                        ->select('supno', 'supna')
+                        ->select('supno', 'supna', 'topay')
                         ->get();
 
         return response()->json([
@@ -95,18 +95,95 @@ class TpoController extends Controller
             'pono.unique'   => 'Nomor PO sudah ada',
         ]);
 
-        // simpan ke tabel header
+        $gramt = 0;
+        $detailsToInsert = [];
+
+        if ($request->has('opron')) {
+            foreach ($request->opron as $i => $opron) {
+                $price = floatval($request->price[$i] ?? 0);
+                $qty   = floatval($request->poqty[$i] ?? 0);
+                $berat = floatval($request->weigh[$i] ?? 0);
+
+                $lineGross = $price * $qty;
+                $discType  = $request->odisc_type[$i] ?? 'percent';
+                $odisp     = floatval($request->odisp[$i] ?? 0);
+                $odisa    = floatval($request->odisa[$i] ?? 0);
+
+                if ($discType === 'percent') {
+                    $odisp = min(100, max(0, $odisp));
+                    $odisa = round($lineGross * ($odisp / 100), 2);
+                } else {
+                    $odisa = min($lineGross, max(0, $odisa));
+                    $odisp = ($lineGross > 0) ? round(($odisa / $lineGross) * 100, 4) : 0;
+                }
+
+                $netpr = round(max(0, $lineGross - $odisa), 2);
+                $gramt += $netpr;
+
+                $detailsToInsert[] = [
+                    'pono'   => $request->pono,
+                    'formc'  => $request->formc,
+                    'supno'  => $request->supno,
+                    'opron'  => $opron,
+                    'poqty'  => $qty,
+                    'stdqu'  => $request->stdqu[$i] ?? null,
+                    'price'  => $price,
+                    'netpr'  => $netpr,
+                    'berat'  => $berat,
+                    'odisp'  => $odisp,
+                    'odisa' => $odisa,
+                    'edeld'  => $request->edeld[$i] ?? null,
+                    'earrd'  => $request->earrd[$i] ?? null,
+                    'hsn'    => $request->hsn[$i] ?? null,
+                    'bm'     => $request->bm[$i] ?? null,
+                    'pphd'   => $request->pphd[$i] ?? null,
+                    'noted'  => $request->noted[$i] ?? null,
+                ];
+            }
+        }
+
+        $gramt = round($gramt, 2);
+
+        $hdrDiscType = $request->hdisc_type ?? 'percent';
+        $diper = floatval($request->diper ?? 0);
+        $diamt = floatval($request->diamt ?? 0);
+
+        if ($hdrDiscType === 'percent') {
+            $diper = min(100, max(0, $diper));
+            $diamt = round($gramt * ($diper / 100), 2);
+        } else {
+            $diamt = min($gramt, max(0, $diamt));
+            $diper = ($gramt > 0) ? round(($diamt / $gramt) * 100, 4) : 0;
+        }
+
         $HeaderData = $request->only([
-            'pono','formc','podat','potype','topay','tdesc','curco','shvia','sconp',
-            'delco','braco','diper','vatax','stamp','noteh','supno', 'currency_rate',
+            'pono',
+            'formc',
+            'podat',
+            'potype',
+            'topay',
+            'tdesc',
+            'curco',
+            'shvia',
+            'sconp',
+            'delco',
+            'braco',
+            'vatax',
+            'stamp',
+            'noteh',
+            'supno', 
+            'currency_rate',
             'freight_cost',
         ]);
+
+        $HeaderData['gramt'] = $gramt;
+        $HeaderData['diper'] = $diper;
+        $HeaderData['diamt'] = $diamt;
 
         if (empty($HeaderData['curco'])) {
             $HeaderData['curco'] = 'IDR';
         }
 
-        // ambil currency rate hanya saat PO create
         if (empty($request->currency_rate)) {
             $currency = Mcurco::find($request->curco);
             $HeaderData['currency_rate'] = $currency ? $currency->crate : 1;
@@ -118,36 +195,8 @@ class TpoController extends Controller
 
         $header = Tpohdr::create($HeaderData);
 
-        // simpan yang di tabel detail
-        if ($request->has('opron') && $header) {
-            foreach ($request->opron as $i => $opron) {
-                $price = floatval($request->price[$i] ?? 0);
-                $discount = floatval($request->odisp[$i] ?? 0);
-                $qty = floatval($request->poqty[$i] ?? 0);
-                $berat = $request->weigh[$i] ?? 0;
-
-                // Hitung net price per item
-                $netpr = $qty * ($price - ($price * ($discount / 100)));
-
-                $detailData = [
-                    'pono'   => $header->pono,
-                    'formc'  => $header->formc,
-                    'supno'  => $header->supno,
-                    'opron'  => $opron,
-                    'poqty'  => $qty,
-                    'stdqu'  => $request->stdqu[$i] ?? null,
-                    'price'  => $price,
-                    'netpr'  => $netpr,
-                    'berat'  => $berat,
-                    'odisp'  => $discount,
-                    'edeld'  => $request->edeld[$i] ?? null,
-                    'earrd'  => $request->earrd[$i] ?? null,
-                    'hsn'    => $request->hsn[$i] ?? null,
-                    'bm'     => $request->bm[$i] ?? null,
-                    'pphd'   => $request->pphd[$i] ?? null,
-                    'noted'  => $request->noted[$i] ?? null,
-                ];
-
+        if ($header && !empty($detailsToInsert)) {
+            foreach ($detailsToInsert as $detailData) {
                 Tpodtl::create($detailData);
             }
         }
@@ -171,12 +220,11 @@ class TpoController extends Controller
     public function edit($id)
     {
         $tpohdr = Tpohdr::with('tpodtl.mpromas')->findOrFail($id);
-        $vendors = Mvendor::select('supno','supna')->orderBy('supno')->get();
-        $products = Mpromas::select('opron','prona','stdqu')->orderBy('opron')->get();
+        $vendors = Mvendor::select('supno', 'supna', 'topay')->orderBy('supno')->get();
+        $products = Mpromas::select('opron', 'prona', 'stdqu')->orderBy('opron')->get();
 
-        return view('purchasing.tpo.tpo_edit', compact('tpohdr','vendors','products'));
+        return view('purchasing.tpo.tpo_edit', compact('tpohdr', 'vendors', 'products'));
     }
-
 
     /**
      * Update the specified resource in storage.
@@ -186,72 +234,133 @@ class TpoController extends Controller
         $request->validate([
             'formc' => 'required|in:PO,PI,PN',
             'stamp' => 'nullable|numeric',
-            'podat' => 'required|date|',
+            'podat' => 'required|date',
         ]);
 
-        // Update header
-        $tpohdr = Tpohdr::findOrFail($id);
-        $tpohdr->fill($request->only([
-            'formc','podat','potype','topay','tdesc','curco','shvia','sconp',
-            'delco','braco','diper','vatax','stamp','noteh','supno', 'currency_rate', 'freight_cost',
-        ]));
-        $tpohdr->updated_by = Auth::user()->name ?? null;
-        $tpohdr->save();
+        DB::transaction(function () use ($request, $id, &$tpohdr) {
+            $tpohdr = Tpohdr::findOrFail($id);
 
-        // Ambil semua id lama dari detail
-        $existingIds = $tpohdr->tpodtl()->pluck('idpo')->toArray();
+            $gramt = 0;
+            $processedDetails = [];
 
-        //  filter idpo kosong supaya tidak dianggap data lama
-        $submittedIds = array_filter($request->idpo ?? []);
+            if ($request->has('opron')) {
+                foreach ($request->opron as $i => $opron) {
+                    $price = floatval($request->price[$i] ?? 0);
+                    $qty   = floatval($request->poqty[$i] ?? 0);
+                    $berat = floatval($request->weigh[$i] ?? 0);
+                    $idpo  = $request->idpo[$i] ?? null;
 
-        // Hapus detail yang sudah tidak ada di form
-        $toDelete = array_diff($existingIds, $submittedIds);
-        if (!empty($toDelete)) {
-            Tpodtl::whereIn('idpo', $toDelete)->delete();
-        }
+                    $lineGross = $price * $qty;
+                    $discType  = $request->odisc_type[$i] ?? 'percent';
+                    $odisp     = floatval($request->odisp[$i] ?? 0);
+                    $odisa    = floatval($request->odisa[$i] ?? 0);
 
-        // Loop data detail dari form
-        foreach ($request->opron as $i => $opron) {
-            $price = floatval($request->price[$i] ?? 0);
-            $discount = floatval($request->odisp[$i] ?? 0);
-            $qty = floatval($request->poqty[$i] ?? 0);
-            $idpo = $request->idpo[$i] ?? null;
+                    if ($discType === 'percent') {
+                        $odisp = min(100, max(0, $odisp));
+                        $odisa = round($lineGross * ($odisp / 100), 2);
+                    } else {
+                        $odisa = min($lineGross, max(0, $odisa));
+                        $odisp = ($lineGross > 0) ? round(($odisa / $lineGross) * 100, 4) : 0;
+                    }
 
-            $netpr = $qty * ($price - ($price * ($discount / 100)));
+                    $netpr = round(max(0, $lineGross - $odisa), 2);
+                    $gramt += $netpr;
 
-            $detailData = [
-                'pono'   => $tpohdr->pono,
-                'formc'  => $tpohdr->formc,
-                'supno'  => $tpohdr->supno,
-                'opron'  => $opron,
-                'poqty'  => $request->poqty[$i] ?? 0,
-                'stdqu'  => $request->stdqu[$i] ?? null,
-                'price'  => $request->price[$i] ?? 0,
-                'netpr'  => $netpr,
-                'berat'  => $request->weigh[$i] ?? 0,
-                'odisp'  => $request->odisp[$i] ?? 0,
-                'edeld'  => $request->edeld[$i] ?? null,
-                'earrd'  => $request->earrd[$i] ?? null,
-                'hsn'    => $request->hsn[$i] ?? null,
-                'bm'     => $request->bm[$i] ?? null,
-                'pphd'   => $request->pphd[$i] ?? null,
-                'noted'  => $request->noted[$i] ?? null,
-            ];
-
-            if ($idpo) {
-                // update detail lama
-                $detail = Tpodtl::find($idpo);
-                if ($detail) {
-                    $detail->update($detailData);
+                    $processedDetails[] = [
+                        'idpo' => $idpo,
+                        'data' => [
+                            'pono'   => $tpohdr->pono,
+                            'formc'  => $request->formc,
+                            'supno'  => $request->supno,
+                            'opron'  => $opron,
+                            'poqty'  => $qty,
+                            'stdqu'  => $request->stdqu[$i] ?? null,
+                            'price'  => $price,
+                            'netpr'  => $netpr,
+                            'berat'  => $berat,
+                            'odisp'  => $odisp,
+                            'odisa' => $odisa,
+                            'edeld'  => $request->edeld[$i] ?? null,
+                            'earrd'  => $request->earrd[$i] ?? null,
+                            'hsn'    => $request->hsn[$i] ?? null,
+                            'bm'     => $request->bm[$i] ?? null,
+                            'pphd'   => $request->pphd[$i] ?? null,
+                            'noted'  => $request->noted[$i] ?? null,
+                        ],
+                    ];
                 }
-            } else {
-                // tambah jika ada detail baru
-                Tpodtl::create($detailData);
             }
-        }
+
+            $gramt = round($gramt, 2);
+
+            $hdrDiscType = $request->hdisc_type ?? 'percent';
+            $diper = floatval($request->diper ?? 0);
+            $diamt = floatval($request->diamt ?? 0);
+
+            if ($hdrDiscType === 'percent') {
+                $diper = min(100, max(0, $diper));
+                $diamt = round($gramt * ($diper / 100), 2);
+            } else {
+                $diamt = min($gramt, max(0, $diamt));
+                $diper = ($gramt > 0) ? round(($diamt / $gramt) * 100, 4) : 0;
+            }
+
+            $tpohdr->fill($request->only([
+                'formc',
+                'podat',
+                'potype',
+                'topay',
+                'tdesc',
+                'curco',
+                'shvia',
+                'sconp',
+                'delco',
+                'braco',
+                'vatax',
+                'stamp',
+                'noteh',
+                'supno',
+                'currency_rate',
+                'freight_cost',
+            ]));
+
+            if (empty($tpohdr->curco)) {
+                $tpohdr->curco = 'IDR';
+            }
+
+            if (empty($request->currency_rate)) {
+                $currency = Mcurco::find($tpohdr->curco);
+                $tpohdr->currency_rate = $currency ? $currency->crate : 1;
+            }
+
+            $tpohdr->gramt      = $gramt;
+            $tpohdr->diper      = $diper;
+            $tpohdr->diamt      = $diamt;
+            $tpohdr->updated_by = Auth::user()->name ?? null;
+            $tpohdr->save();
+
+            $existingIds  = $tpohdr->tpodtl()->pluck('idpo')->toArray();
+            $submittedIds = array_filter($request->idpo ?? []);
+            $toDelete     = array_diff($existingIds, $submittedIds);
+
+            if (!empty($toDelete)) {
+                Tpodtl::whereIn('idpo', $toDelete)->delete();
+            }
+
+            foreach ($processedDetails as $item) {
+                if (!empty($item['idpo'])) {
+                    $detail = Tpodtl::find($item['idpo']);
+                    if ($detail) {
+                        $detail->update($item['data']);
+                    }
+                } else {
+                    Tpodtl::create($item['data']);
+                }
+            }
+        });
 
         return redirect()->route('tpo.index')
-            ->with('success','Data PO "' . $tpohdr->pono . '" berhasil diperbarui');
+            ->with('success', 'Data PO "' . $tpohdr->pono . '" berhasil diperbarui');
     }
 
     /**

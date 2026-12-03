@@ -82,9 +82,15 @@
                 {{ $tpohdr->supno }} - {{ $tpohdr->vendor->supna ?? '' }}<br>
                 {{ $tpohdr->vendor->address ?? '' }}<br>
                 {{ $tpohdr->vendor->city ?? '' }}<br>
-                Telp : {{ $tpohdr->vendor->phone ?? '' }}<br>
-                Fax : {{ $tpohdr->vendor->fax ?? '' }}<br>
-                ATTN. {{ $tpohdr->vendor->contact ?? '' }}
+                @if ($tpohdr->vendor->phone != null)
+                    Tel: {{ $tpohdr->vendor->phone ?? '' }}<br>
+                @endif
+                @if ($tpohdr->vendor->fax != null)
+                    Fax: {{ $tpohdr->vendor->fax ?? '' }}<br>
+                @endif
+                @if ($tpohdr->vendor->contact != null)
+                    Attn: {{ $tpohdr->vendor->contact ?? '' }}<br>
+                @endif
             </td>
             <td class="left" style="width:33%; vertical-align:top">
                 <b>DELIVERY TO :</b><br>
@@ -119,7 +125,7 @@
         </tr>
     </table>
 
-    <!-- Detail Barang (pakai garis) -->
+    <!-- Detail Barang -->
     <table style="margin-top:15px; overflow: wrap;">
         <thead>
             <tr>
@@ -130,14 +136,7 @@
             </tr>
         </thead>
         <tbody>
-            @php $diskon = 0; @endphp
-            @php $total = 0; @endphp
             @foreach($tpohdr->tpodtl as $i => $d)
-                @php
-                    $subtotal = ($d->price - ($d->price * ($d->odisp / 100))) * $d->poqty;
-                    $total += $subtotal;
-                    $diskon += round(($d->price * ($d->odisp / 100)) * $d->poqty, 2);
-                @endphp
                 <tr>
                     <td>
                         {{ $d->mpromas->prona ?? '-' }}
@@ -147,9 +146,9 @@
                         </table>
                         @endif
                     </td>
-                    <td class="center">{{ $d->poqty }} {{ $d->mpromas->stdqu}}</td>
+                    <td class="center">{{ $d->poqty }} {{ $d->mpromas->stdqu }}</td>
                     <td class="right">{{ formatNumberOnly($d->price, $tpohdr->curco) }}</td>
-                    <td class="right">{{ formatNumberOnly($subtotal, $tpohdr->curco) }}</td>
+                    <td class="right">{{ formatNumberOnly($d->netpr, $tpohdr->curco) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -162,7 +161,11 @@
             <table class="no-border" style="margin-top:10px;">
                 <tr>
                     {{-- itungan harga --}}
-                    @php $grandtotal = round($total - $diskon + $tpohdr->freight_cost, 2); @endphp
+                    @php
+                        $totalExw   = $tpohdr->gramt;
+                        $diskonHdr  = $tpohdr->diamt ?? 0;
+                        $grandtotal = round($totalExw - $diskonHdr + ($tpohdr->freight_cost ?? 0), 2);
+                    @endphp
 
                     <td style="width:60%; vertical-align:top">
                         <b>Note :</b><br>
@@ -172,15 +175,21 @@
                         <table class="no-border">
                             <tr>
                                 <td>Total EXW</td>
-                                <td class="right">{{ formatNumberOnly($total, $tpohdr->curco) }}</td>
+                                <td class="right">{{ formatNumberOnly($totalExw, $tpohdr->curco) }}</td>
                             </tr>
+                            @if($diskonHdr > 0)
+                            <tr>
+                                <td>Discount</td>
+                                <td class="right">- {{ formatNumberOnly($diskonHdr, $tpohdr->curco) }}</td>
+                            </tr>
+                            @endif
                             <tr>
                                 <td>Freight Cost</td>
-                                <td class="right">{{ $tpohdr->freight_cost != 0 ?  formatNumberOnly($tpohdr->freight_cost, $tpohdr->curco) : '0' }}</td>
+                                <td class="right">{{ $tpohdr->freight_cost != 0 ? formatNumberOnly($tpohdr->freight_cost, $tpohdr->curco) : '0' }}</td>
                             </tr>
                             <tr>
                                 <td><b>Grand Total</b></td>
-                                <td class="right"><b>{{ formatNumberOnly($total, $tpohdr->curco) }}</b></td>
+                                <td class="right"><b>{{ formatNumberOnly($grandtotal, $tpohdr->curco) }}</b></td>
                             </tr>
                         </table>
                     </td>
