@@ -365,6 +365,11 @@
         </a>
         <ul id="purchasing-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
           <li>
+            <a href="{{ route('tpo.index') }}">
+            <i class="bi bi-circle"></i><span>PO</span>
+            </a>
+          </li>
+          <li>
             <a href="{{ route('blawb.index') }}">
             <i class="bi bi-circle"></i><span>BL / AWB</span>
             </a>
@@ -372,11 +377,6 @@
           <li>
             <a href="{{ route('invoice.index') }}">
             <i class="bi bi-circle"></i><span>Invoice</span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ route('tpo.index') }}">
-            <i class="bi bi-circle"></i><span>PO</span>
             </a>
           </li>
           <li class="nav-item">
