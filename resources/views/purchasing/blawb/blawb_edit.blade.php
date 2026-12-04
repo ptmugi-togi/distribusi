@@ -117,7 +117,7 @@
                     </div>
 
                     <div class="col-md-3 mt-3">
-                        <label for="gweight" class="form-label">Gross Wight (Kg)</label>
+                        <label for="gweight" class="form-label">Gross Weight (Kg)</label>
                         <input type="number" class="form-control" name="gweight" id="gweight" value="{{ old('gweight', $tbolh->gweight) }}">
                     </div>
 
