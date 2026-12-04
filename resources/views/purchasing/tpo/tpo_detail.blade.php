@@ -51,7 +51,7 @@
 
             <div class="col-md-3 mt-3">
                 <label class="form-label">Freight Cost</label>
-                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->freight_cost, $tpohdr->curco) }}" disabled>
+                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->freight_cost ?? 0, $tpohdr->curco) }}" disabled>
             </div>
 
             <div class="col-md-6 mt-3">
@@ -62,11 +62,6 @@
             <div class="col-md-6 mt-3">
                 <label class="form-label">Kurs</label>
                 <input type="text" class="form-control" value="Rp {{ number_format($tpohdr->currency_rate, 2, ',', '.') }}" disabled>
-            </div>
-
-            <div class="col-md-6 mt-3">
-                <label class="form-label">Pengiriman</label>
-                <input type="text" class="form-control" value="{{ $tpohdr->shvia }}" disabled>
             </div>
 
             <div class="col-md-6 mt-3">
@@ -81,13 +76,8 @@
 
         <div class="row">
             <div class="col-md-4 mt-3">
-                <label class="form-label">Total Barang (Net Item)</label>
-                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->gramt ?? 0, $tpohdr->curco) }}" disabled>
-            </div>
-
-            <div class="col-md-4 mt-3">
                 <label class="form-label">Diskon Global (%)</label>
-                <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($tpohdr->diper ?? 0, 4, '.', ''), '0'), '.') }}%" disabled>
+                <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($tpohdr->diper ?? 0, 4, '.', ''), '0'), '.') ?: '0' }}%" disabled>
             </div>
 
             <div class="col-md-4 mt-3">
@@ -95,12 +85,32 @@
                 <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->diamt ?? 0, $tpohdr->curco) }}" disabled>
             </div>
 
-            <div class="col-md-6 mt-3">
-                <label class="form-label">Tax Rate (%)</label>
-                <input type="text" class="form-control" value="{{ $tpohdr->vatax }}" disabled>
+            <div class="col-md-4 mt-3">
+                <label class="form-label">Total Net Amount</label>
+                <input type="text" class="form-control fw-bold" value="{{ formatCurrencyDetail($tpohdr->gramt ?? 0, $tpohdr->curco) }}" disabled>
             </div>
 
-            <div class="col-md-6 mt-3">
+            <div class="col-md-3 mt-3">
+                <label class="form-label">PPN (%)</label>
+                <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($tpohdr->vatax ?? 0, 4, '.', ''), '0'), '.') ?: '0' }}%" disabled>
+            </div>
+
+            <div class="col-md-3 mt-3">
+                <label class="form-label">PPN ({{ $tpohdr->curco }})</label>
+                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->txamt ?? 0, $tpohdr->curco) }}" disabled>
+            </div>
+
+            <div class="col-md-3 mt-3">
+                <label class="form-label">PPH (%)</label>
+                <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($tpohdr->pph ?? 0, 4, '.', ''), '0'), '.') ?: '0' }}%" disabled>
+            </div>
+
+            <div class="col-md-3 mt-3">
+                <label class="form-label">PPH ({{ $tpohdr->curco }})</label>
+                <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->pphv ?? 0, $tpohdr->curco) }}" disabled>
+            </div>
+
+            <div class="col-md-4 mt-3">
                 <label class="form-label">Meterai</label>
                 <input type="text" class="form-control" value="{{ formatCurrencyDetail($tpohdr->stamp ?? 0, 'IDR') }}" disabled>
             </div>
@@ -117,6 +127,9 @@
             <h3 class="my-2">Detail Barang PO</h3>
             <div class="accordion" id="accordionPoBarang">
                 @foreach($tpohdr->tpodtl as $i => $d)
+                    @php
+                        $linePphVal = round(($d->netpr ?? 0) * (($d->pphd ?? 0) / 100), 2);
+                    @endphp
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="heading-{{ $i }}">
                             <button class="accordion-button" type="button"
@@ -157,13 +170,21 @@
                                 </div>
 
                                 <div class="row">
-                                    <div class="col-md-6 mt-3">
+                                    <div class="col-md-3 mt-3">
                                         <label class="form-label">Diskon Total Item (%)</label>
-                                        <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($d->odisp ?? 0, 4, '.', ''), '0'), '.') }}%" disabled>
+                                        <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($d->odisp ?? 0, 4, '.', ''), '0'), '.') ?: '0' }}%" disabled>
                                     </div>
-                                    <div class="col-md-6 mt-3">
+                                    <div class="col-md-3 mt-3">
                                         <label class="form-label">Diskon Total Item ({{ $tpohdr->curco }})</label>
                                         <input type="text" class="form-control" value="{{ formatCurrencyDetail($d->odisa ?? 0, $tpohdr->curco) }}" disabled>
+                                    </div>
+                                    <div class="col-md-3 mt-3">
+                                        <label class="form-label">PPH (%)</label>
+                                        <input type="text" class="form-control" value="{{ rtrim(rtrim(number_format($d->pphd ?? 0, 4, '.', ''), '0'), '.') ?: '0' }}%" disabled>
+                                    </div>
+                                    <div class="col-md-3 mt-3">
+                                        <label class="form-label">PPH ({{ $tpohdr->curco }})</label>
+                                        <input type="text" class="form-control" value="{{ formatCurrencyDetail($linePphVal, $tpohdr->curco) }}" disabled>
                                     </div>
                                 </div>
 
@@ -175,21 +196,6 @@
                                     <div class="col-md-6 mt-3">
                                         <label class="form-label">ETA</label>
                                         <input type="text" class="form-control" value="{{ $d->earrd ? date('d-m-Y', strtotime($d->earrd)) : '' }}" disabled>
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-4 mt-3">
-                                        <label class="form-label">HS Code</label>
-                                        <input type="text" class="form-control" value="{{ $d->hsn }}" disabled>
-                                    </div>
-                                    <div class="col-md-4 mt-3">
-                                        <label class="form-label">BM (%)</label>
-                                        <input type="text" class="form-control" value="{{ $d->bm }}" disabled>
-                                    </div>
-                                    <div class="col-md-4 mt-3">
-                                        <label class="form-label">PPH (%)</label>
-                                        <input type="text" class="form-control" value="{{ $d->pphd }}" disabled>
                                     </div>
                                 </div>
 

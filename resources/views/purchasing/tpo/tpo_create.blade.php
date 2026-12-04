@@ -31,7 +31,7 @@
                         </select>
                     </div>
                     
-                    <input type="text" name="formc" id="formc" value="{{ old('formc') }}" hidden>
+                    <input type="hidden" name="formc" id="formc" value="{{ old('formc') }}">
 
                     <div class="col-md-6 mt-3">
                         <label for="pono" class="form-label">Nomor PO</label><span class="text-danger"> *</span>
@@ -88,13 +88,13 @@
                     <div class="col-md-6 mt-3">
                         <label for="currency_rate" class="form-label" id="currency_rate_label">Kurs (IDR)</label>
                         <input type="text" class="form-control" id="currency_rate_display" value="{{ old('currency_rate') ? 'Rp ' . number_format(old('currency_rate'), 2, ',', '.') : '1' }}" required>
-                        <input type="text" class="form-control" name="currency_rate" id="currency_rate" value="{{ old('currency_rate') ? old('currency_rate') : '1' }}" hidden required>
+                        <input type="hidden" class="form-control" name="currency_rate" id="currency_rate" value="{{ old('currency_rate') ? old('currency_rate') : '1' }}" required>
                     </div>
 
                     <div class="col-md-6 mt-3">
                         <label for="freight_cost" class="form-label">Freight Cost</label>
                         <input type="text" class="form-control" id="freight_cost_display" value="{{ old('freight_cost') ? number_format(old('freight_cost'), 2, ',', '.') : '' }}">
-                        <input type="text" name="freight_cost" id="freight_cost" value="{{ old('freight_cost') }}" hidden>
+                        <input type="hidden" name="freight_cost" id="freight_cost" value="{{ old('freight_cost') }}">
                     </div>
 
                     <div class="col-md-6 mt-3">
@@ -106,16 +106,10 @@
                             <option value="D3" {{ old('delco') == 'D3' ? 'selected' : '' }}>D3 (Duren 3)</option>
                         </select>
                     </div>
-                    <input type="text" class="form-control" name="braco" id="braco" value="{{ old('braco', auth()->user()->cabang) }}" hidden>
+                    <input type="hidden" class="form-control" name="braco" id="braco" value="{{ old('braco', auth()->user()->cabang) }}">
                 </div>
 
                 <div class="row">
-                    <div class="col-md-3 mt-3">
-                        <label class="form-label">Total Barang (Net Item)</label>
-                        <input type="text" class="form-control bg-light" id="gramt_display" value="Rp 0,00" readonly>
-                        <input type="hidden" name="gramt" id="gramt" value="{{ old('gramt', 0) }}">
-                    </div>
-
                     <div class="col-md-3 mt-3">
                         <label for="hdisc_display" class="form-label">Diskon Global</label>
                         <div class="input-group">
@@ -130,8 +124,32 @@
                     </div>
 
                     <div class="col-md-3 mt-3">
+                        <label class="form-label">Total Net Amount</label>
+                        <input type="text" class="form-control" id="gramt_display" value="Rp 0,00" readonly style="background-color: #e9ecef;">
+                        <input type="hidden" name="gramt" id="gramt" value="{{ old('gramt', 0) }}">
+                    </div>
+
+                    <div class="col-md-3 mt-3">
                         <label for="vatax" class="form-label">PPN (%)</label>
                         <input type="text" class="form-control" name="vatax" id="vatax" value="{{ old('vatax', 0) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    </div>
+
+                    <div class="col-md-3 mt-3">
+                        <label class="form-label">PPN (Nilai)</label>
+                        <input type="text" class="form-control" id="txamt_display" value="{{ old('txamt', 0) }}" readonly style="background-color: #e9ecef;">
+                        <input type="hidden" name="txamt" id="txamt" value="{{ old('txamt', 0) }}">
+                    </div>
+
+                    <div class="col-md-3 mt-3">
+                        <label for="pph" class="form-label">PPH (%)</label>
+                        <input type="text" class="form-control pph-header" name="pph" id="pph" value="{{ old('pph', 0) }}"
+                            oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
+                    </div>
+
+                    <div class="col-md-3 mt-3">
+                        <label class="form-label">PPH (Nilai)</label>
+                        <input type="text" class="form-control pph-header" id="pphv_display" value="{{ old('pphv', 0) }}" readonly style="background-color: #e9ecef;">
+                        <input type="hidden" name="pphv" id="pphv" value="{{ old('pphv', 0) }}">
                     </div>
 
                     <div class="col-md-3 mt-3">
@@ -147,7 +165,6 @@
                         </div>
                     </div>
                 </div>
-
 
                 <hr class="my-4">
 
@@ -194,9 +211,9 @@
                 function togglePphd() {
                     const potype = $('#potype').val();
                     if (potype === "Import") {
-                        $('.pphd, .weigh, .meterai').prop('disabled', true).val('');
+                        $('.pphd, .pph-header, .weigh, .meterai').prop('disabled', true).val('');
                     } else {
-                        $('.pphd, .weigh, .meterai').prop('disabled', false);
+                        $('.pphd, .pph-header, .weigh, .meterai').prop('disabled', false);
                     }
                 }
 
@@ -312,7 +329,7 @@
             });
         </script>
 
-        {{-- Unified Currency Formatting & Discount Calculation --}}
+        {{-- Unified Currency Formatting, Discount, PPN & PPH Calculation --}}
         <script>
             function getLocale(currency) {
                 switch(currency) {
@@ -377,14 +394,16 @@
             }
 
             function recalculateAllTotals() {
-                const currency = document.getElementById("currency")?.value || "IDR";
-                let gramt = 0;
+                const isImport = document.getElementById("potype")?.value === "Import";
+                let rawSubtotal = 0;
 
                 document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
-                    const index = item.id.split("-")[2];
-                    const price = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
-                    const qty   = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
-                    const type  = document.getElementById(`odisc_type-${index}`)?.value || "percent";
+                    const index  = item.id.split("-")[2];
+                    const price  = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
+                    const qty    = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
+                    const type   = document.getElementById(`odisc_type-${index}`)?.value || "percent";
+                    const pphdEl = document.getElementById(`pphd-${index}`);
+                    const pphd   = (!isImport && pphdEl && !pphdEl.disabled) ? (parseFloat(pphdEl.value) || 0) : 0;
 
                     const odispEl = document.getElementById(`odisp-${index}`);
                     const odisaEl = document.getElementById(`odisa-${index}`);
@@ -405,21 +424,40 @@
                         if (odispEl) odispEl.value = odisp;
                     }
 
-                    gramt += Math.max(0, lineGross - odisa);
+                    const lineNet = Math.max(0, lineGross - odisa);
+                    const linePph = parseFloat((lineNet * (pphd / 100)).toFixed(2));
+                    rawSubtotal += (lineNet + linePph);
                 });
 
-                gramt = parseFloat(gramt.toFixed(2));
-                const gramtHidden = document.getElementById("gramt");
-                const gramtDisplay = document.getElementById("gramt_display");
-                if (gramtHidden) gramtHidden.value = gramt;
-                if (gramtDisplay) gramtDisplay.value = formatCurrency(gramt, currency);
+                rawSubtotal = parseFloat(rawSubtotal.toFixed(2));
 
-                recalculateHeaderDiscount();
+                // Hitung diskon global dari rawSubtotal -> update gramt (Total Net Amount) -> update PPN & PPH
+                recalculateHeaderDiscount(rawSubtotal);
             }
 
-            function recalculateHeaderDiscount() {
-                const gramt = parseFloat(document.getElementById("gramt")?.value) || 0;
-                const hType = document.getElementById("hdisc_type")?.value || "percent";
+            function recalculateHeaderDiscount(passedSubtotal = null) {
+                const currency = document.getElementById("currency")?.value || "IDR";
+                const isImport = document.getElementById("potype")?.value === "Import";
+
+                let rawSubtotal = passedSubtotal;
+                if (rawSubtotal === null) {
+                    rawSubtotal = 0;
+                    document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
+                        const index  = item.id.split("-")[2];
+                        const price  = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
+                        const qty    = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
+                        const odisa  = parseFloat(document.getElementById(`odisa-${index}`)?.value) || 0;
+                        const pphdEl = document.getElementById(`pphd-${index}`);
+                        const pphd   = (!isImport && pphdEl && !pphdEl.disabled) ? (parseFloat(pphdEl.value) || 0) : 0;
+
+                        const lineNet = Math.max(0, (price * qty) - odisa);
+                        const linePph = parseFloat((lineNet * (pphd / 100)).toFixed(2));
+                        rawSubtotal += (lineNet + linePph);
+                    });
+                    rawSubtotal = parseFloat(rawSubtotal.toFixed(2));
+                }
+
+                const hType   = document.getElementById("hdisc_type")?.value || "percent";
                 const diperEl = document.getElementById("diper");
                 const diamtEl = document.getElementById("diamt");
 
@@ -428,15 +466,48 @@
 
                 if (hType === "percent") {
                     diper = Math.min(100, Math.max(0, diper));
-                    diamt = parseFloat((gramt * (diper / 100)).toFixed(2));
+                    diamt = parseFloat((rawSubtotal * (diper / 100)).toFixed(2));
                     if (diperEl) diperEl.value = diper;
                     if (diamtEl) diamtEl.value = diamt;
                 } else {
-                    diamt = Math.max(0, diamt);
-                    diper = gramt > 0 ? parseFloat(((diamt / gramt) * 100).toFixed(4)) : 0;
+                    diamt = Math.min(rawSubtotal, Math.max(0, diamt));
+                    diper = rawSubtotal > 0 ? parseFloat(((diamt / rawSubtotal) * 100).toFixed(4)) : 0;
                     if (diamtEl) diamtEl.value = diamt;
                     if (diperEl) diperEl.value = diper;
                 }
+
+                // Total Net Amount (gramt) = Subtotal Item - Diskon Global
+                const gramt = parseFloat(Math.max(0, rawSubtotal - diamt).toFixed(2));
+                const gramtHidden  = document.getElementById("gramt");
+                const gramtDisplay = document.getElementById("gramt_display");
+                if (gramtHidden) gramtHidden.value = gramt;
+                if (gramtDisplay) gramtDisplay.value = formatCurrency(gramt, currency);
+
+                // Hitung ulang PPN & PPH Header dari Total Net Amount (gramt) yang baru
+                recalculateTaxAndPph();
+            }
+
+            function recalculateTaxAndPph() {
+                const currency = document.getElementById("currency")?.value || "IDR";
+                const isImport = document.getElementById("potype")?.value === "Import";
+                const gramt    = parseFloat(document.getElementById("gramt")?.value) || 0;
+
+                // PPN Header dari Total Net Amount (gramt)
+                const vatax        = parseFloat(document.getElementById("vatax")?.value) || 0;
+                const txamt        = parseFloat((gramt * (vatax / 100)).toFixed(2));
+                const txamtHidden  = document.getElementById("txamt");
+                const txamtDisplay = document.getElementById("txamt_display");
+                if (txamtHidden) txamtHidden.value = txamt;
+                if (txamtDisplay) txamtDisplay.value = formatCurrency(txamt, currency);
+
+                // PPH Header (pphv) dari Total Net Amount (gramt)
+                const pphEl       = document.getElementById("pph");
+                const pphRate     = (!isImport && pphEl && !pphEl.disabled) ? (parseFloat(pphEl.value) || 0) : 0;
+                const pphv        = parseFloat((gramt * (pphRate / 100)).toFixed(2));
+                const pphvHidden  = document.getElementById("pphv");
+                const pphvDisplay = document.getElementById("pphv_display");
+                if (pphvHidden) pphvHidden.value = pphv;
+                if (pphvDisplay) pphvDisplay.value = formatCurrency(pphv, currency);
             }
 
             function bindDetailEvents(index) {
@@ -444,6 +515,7 @@
                 const priceInput = document.getElementById(`price-${index}`);
                 const priceHidden = document.getElementById(`priceraw-${index}`);
                 const qtyInput = document.getElementById(`poqty-${index}`);
+                const pphdInput = document.getElementById(`pphd-${index}`);
                 const discType = document.getElementById(`odisc_type-${index}`);
                 const discDisplay = document.getElementById(`odisc_display-${index}`);
                 const odispEl = document.getElementById(`odisp-${index}`);
@@ -467,6 +539,10 @@
 
                 if (qtyInput) {
                     qtyInput.addEventListener("input", recalculateAllTotals);
+                }
+
+                if (pphdInput) {
+                    pphdInput.addEventListener("input", recalculateAllTotals);
                 }
 
                 if (discDisplay && discType) {
@@ -520,6 +596,20 @@
                 document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
                     const index = item.id.split("-")[2];
                     bindDetailEvents(index);
+                });
+
+                const vataxInput = document.getElementById("vatax");
+                if (vataxInput) {
+                    vataxInput.addEventListener("input", recalculateTaxAndPph);
+                }
+
+                const pphInput = document.getElementById("pph");
+                if (pphInput) {
+                    pphInput.addEventListener("input", recalculateTaxAndPph);
+                }
+
+                $('#potype').on('change', function () {
+                    recalculateAllTotals();
                 });
 
                 const hDiscType = document.getElementById("hdisc_type");
@@ -747,13 +837,13 @@
                                 <div class="col-md-6 mt-3">
                                     <label for="opron-${barangIndex}" class="form-label">Barang PO <span class="text-danger">*</span></label>
                                     <select class="select2 form-control" name="opron[]" id="opron-${barangIndex}" required></select>
-                                    <input type="text" name="stdqu[]" id="stdqu-${barangIndex}" hidden>
+                                    <input type="hidden" name="stdqu[]" id="stdqu-${barangIndex}">
                                 </div>
 
                                 <div class="col-md-6 mt-3">
                                     <label for="price-${barangIndex}" class="form-label">Harga Barang <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control price-input" id="price-${barangIndex}" required>
-                                    <input type="text" name="price[]" id="priceraw-${barangIndex}" hidden>
+                                    <input type="hidden" name="price[]" id="priceraw-${barangIndex}">
                                 </div>
                             </div>
 

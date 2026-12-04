@@ -162,9 +162,10 @@
                 <tr>
                     {{-- itungan harga --}}
                     @php
-                        $totalExw   = $tpohdr->gramt;
                         $diskonHdr  = $tpohdr->diamt ?? 0;
-                        $grandtotal = round($totalExw - $diskonHdr + ($tpohdr->freight_cost ?? 0), 2);
+                        $netExw     = $tpohdr->gramt ?? 0;
+                        $totalExw   = round($netExw + $diskonHdr, 2);
+                        $grandtotal = round($netExw + ($tpohdr->freight_cost ?? 0), 2);
                     @endphp
 
                     <td style="width:60%; vertical-align:top">

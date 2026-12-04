@@ -29,13 +29,13 @@
                         data-old-stdqu="{{ optional($products->firstWhere('opron', old('opron.'.$i)))->stdqu }}"
                         required>
                     </select>
-                    <input type="text" name="stdqu[]" id="stdqu-{{ $i }}" value="{{ old('stdqu.'.$i) }}" hidden>
+                    <input type="hidden" name="stdqu[]" id="stdqu-{{ $i }}" value="{{ old('stdqu.'.$i) }}">
                 </div>
 
                 <div class="col-md-6 mt-3">
                     <label for="price-{{ $i }}" class="form-label">Harga Barang <span class="text-danger">*</span></label>
                     <input type="text" class="form-control price-input" id="price-{{ $i }}" value="{{ old('price.'.$i) }}" required>
-                    <input type="text" name="price[]" id="priceraw-{{ $i }}" value="{{ old('price.'.$i) }}" hidden>
+                    <input type="hidden" name="price[]" id="priceraw-{{ $i }}" value="{{ old('price.'.$i) }}">
                 </div>
             </div>
             <div class="row">
@@ -70,7 +70,7 @@
                 <div class="col-md-3 mt-3">
                     <label for="pphd-{{ $i }}" class="form-label">PPH (%)</label>
                     <input type="text" class="form-control pphd" name="pphd[]" id="pphd-{{ $i }}"
-                        value="{{ old('pphd.'.$i, $d->pphd ?? 0) }}"
+                        value="{{ old('pphd.'.$i, 0) }}"
                         oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                 </div>
             </div>

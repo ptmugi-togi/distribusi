@@ -177,11 +177,13 @@
         <table class="no-border" style="margin-top:10px;">
             <tr>
                 @php
-                    $subtotal   = $tpohdr->gramt;
                     $diskon     = $tpohdr->diamt ?? 0;
-                    $netamount  = round($subtotal - $diskon, 2);
-                    $ppn        = round($netamount * ($tpohdr->vatax / 100), 2);
-                    $grandtotal = round($netamount + $ppn + $totalpph, 2);
+                    $netamount  = $tpohdr->gramt ?? 0;
+                    $subtotal   = round($netamount + $diskon, 2);
+                    $ppn        = $tpohdr->txamt ?? 0;
+                    $pphRate    = floatval($tpohdr->pph ?? 0);
+                    $pphHeader  = $tpohdr->pphv ?? 0;
+                    $grandtotal = round($netamount + $ppn + $pphHeader, 2);
                 @endphp
     
                 <td style="width:60%; vertical-align:top">
@@ -197,29 +199,24 @@
                             <td class="right">{{ formatNumberOnly($subtotal, $tpohdr->curco) }}</td>
                         </tr>
                         <tr>
-                            <td>Discount</td>
-                            <td class="right">{{ $diskon != 0 ? '- ' . formatNumberOnly($diskon, $tpohdr->curco) : '0' }}</td>
+                            <td>Diskon {{ $tpohdr->diper > 0 ? '(' . (float)$tpohdr->diper . '%)' : '' }}</td>
+                            <td class="right">{{ $diskon > 0 ? '- ' . formatNumberOnly($diskon, $tpohdr->curco) : '0' }}</td>
                         </tr>
                         <tr>
                             <td>Net Amount</td>
-                            <td class="right">{{ formatNumberOnly($netamount, $tpohdr->curco) ?? '0' }}</td>
+                            <td class="right">{{ formatNumberOnly($netamount, $tpohdr->curco) }}</td>
                         </tr>
                         <tr>
-                            <td>PPN @if($tpohdr->vatax != 0){{ $tpohdr->vatax }}%@endif</td>
-                            <td class="right">{{ $ppn != 0 ? '' . formatNumberOnly($ppn, $tpohdr->curco) : '0' }}</td>
-                        </tr>
-                        @php
-                            $uniquePph = $tpohdr->tpodtl->pluck('pphd')->map(fn($v) => (float) $v)->unique();
-                            $pphLabel  = ($uniquePph->count() === 1 && $uniquePph->first() != 0) ? $uniquePph->first() . '%' : '';
-                        @endphp
-
-                        <tr>
-                            <td>PPH {{ $pphLabel }}</td>
-                            <td class="right">{{ $totalpph != 0 ? formatNumberOnly($totalpph, $tpohdr->curco) : '0' }}</td>
+                            <td>PPN {{ $tpohdr->vatax > 0 ? (float)$tpohdr->vatax . '%' : '' }}</td>
+                            <td class="right">{{ $ppn > 0 ? formatNumberOnly($ppn, $tpohdr->curco) : '0' }}</td>
                         </tr>
                         <tr>
-                            <td><b>Grand Total</b></td>
-                            <td class="right"><b>{{ formatNumberOnly($grandtotal, $tpohdr->curco) }}</b></td>
+                            <td>PPH {{ $pphRate != 0 ? $pphRate . '%' : '' }}</td>
+                            <td class="right">{{ $pphHeader != 0 ? formatNumberOnly($pphHeader, $tpohdr->curco) : '0' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Grand Total</strong></td>
+                            <td class="right"><strong>{{ formatNumberOnly($grandtotal, $tpohdr->curco) }}</strong></td>
                         </tr>
                     </table>
                 </td>
