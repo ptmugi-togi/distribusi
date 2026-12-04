@@ -758,7 +758,7 @@
                             </div>
 
                             <div class="row">
-                                <div class="col-md-4 mt-3">
+                                <div class="col-md-3 mt-3">
                                     <label for="poqty-${barangIndex}" class="form-label">Qty <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <input type="number" class="form-control" name="poqty[]" id="poqty-${barangIndex}" min="0" required>
@@ -766,12 +766,12 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-4 mt-3">
+                                <div class="col-md-3 mt-3">
                                     <label for="weigh-${barangIndex}" class="form-label">Berat Barang (Kg)</label>
                                     <input type="text" class="form-control weigh" name="weigh[]" id="weigh-${barangIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                                 </div>
 
-                                <div class="col-md-4 mt-3">
+                                <div class="col-md-3 mt-3">
                                     <label for="odisc_display-${barangIndex}" class="form-label">Diskon Total Item</label>
                                     <div class="input-group">
                                         <select class="form-select" name="odisc_type[]" id="odisc_type-${barangIndex}" style="max-width: 85px;">
@@ -782,6 +782,12 @@
                                     </div>
                                     <input type="hidden" name="odisp[]" id="odisp-${barangIndex}" value="0">
                                     <input type="hidden" name="odisa[]" id="odisa-${barangIndex}" value="0">
+                                </div>
+
+                                <div class="col-md-3 mt-3">
+                                    <label for="pphd-${barangIndex}" class="form-label">PPH (%)</label>
+                                    <input type="text" class="form-control pphd" name="pphd[]" id="pphd-${barangIndex}" value="0"
+                                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                                 </div>
                             </div>
 
@@ -794,20 +800,6 @@
                                 <div class="col-md-6 mt-3">
                                     <label for="earrd-${barangIndex}" class="form-label">ETA</label>
                                     <input type="date" class="form-control" name="earrd[]" id="earrd-${barangIndex}" min="{{ date('Y-m-d') }}">
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-4 mt-3">
-                                    <label for="bm-${barangIndex}" class="form-label">BM (%)</label>
-                                    <input type="text" class="form-control bm-input" name="bm[]" id="bm-${barangIndex}" value="0"
-                                        oninput="this.value = this.value.replace(/[^0-9.]/g, '')" disabled>
-                                </div>
-
-                                <div class="col-md-4 mt-3">
-                                    <label for="pphd-${barangIndex}" class="form-label">PPH (%)</label>
-                                    <input type="text" class="form-control pphd" name="pphd[]" id="pphd-${barangIndex}" value="0"
-                                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                                 </div>
                             </div>
 

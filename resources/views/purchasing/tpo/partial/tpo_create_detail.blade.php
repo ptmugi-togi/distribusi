@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-4 mt-3">
+                <div class="col-md-3 mt-3">
                     <label for="poqty-{{ $i }}" class="form-label">Qty <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <input type="number" class="form-control" name="poqty[]" id="poqty-{{ $i }}" value="{{ old('poqty.'.$i) }}" required min="0">
@@ -49,12 +49,12 @@
                     </div>
                 </div>
 
-                <div class="col-md-4 mt-3">
+                <div class="col-md-3 mt-3">
                     <label for="weigh-{{ $i }}" class="form-label">Berat Barang (Kg)</label>
                     <input type="text" class="form-control weigh" name="weigh[]" id="weigh-{{ $i }}" value="{{ old('weigh.'.$i) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
 
-                <div class="col-md-4 mt-3">
+                <div class="col-md-3 mt-3">
                     <label for="odisc_display-{{ $i }}" class="form-label">Diskon Total Item</label>
                     <div class="input-group">
                         <select class="form-select" name="odisc_type[]" id="odisc_type-{{ $i }}" style="max-width: 85px;">
@@ -65,6 +65,13 @@
                     </div>
                     <input type="hidden" name="odisp[]" id="odisp-{{ $i }}" value="{{ old('odisp.'.$i, 0) }}">
                     <input type="hidden" name="odisa[]" id="odisa-{{ $i }}" value="{{ old('odisa.'.$i, 0) }}">
+                </div>
+
+                <div class="col-md-3 mt-3">
+                    <label for="pphd-{{ $i }}" class="form-label">PPH (%)</label>
+                    <input type="text" class="form-control pphd" name="pphd[]" id="pphd-{{ $i }}"
+                        value="{{ old('pphd.'.$i, $d->pphd ?? 0) }}"
+                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                 </div>
             </div>
 
@@ -79,15 +86,6 @@
                     <label for="earrd-{{ $i }}" class="form-label">ETA</label>
                     <input type="date" class="form-control" name="earrd[]" id="earrd-{{ $i }}" 
                            value="{{ old('earrd.'.$i) }}" min="{{ date('Y-m-d') }}">
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-4 mt-3">
-                    <label for="pphd-{{ $i }}" class="form-label">PPH (%)</label>
-                    <input type="text" class="form-control pphd" name="pphd[]" id="pphd-{{ $i }}"
-                        value="{{ old('pphd.'.$i, $d->pphd ?? 0) }}"
-                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '')">
                 </div>
             </div>
 

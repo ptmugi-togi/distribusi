@@ -134,8 +134,6 @@ class TpoController extends Controller
                     'odisa' => $odisa,
                     'edeld'  => $request->edeld[$i] ?? null,
                     'earrd'  => $request->earrd[$i] ?? null,
-                    'hsn'    => $request->hsn[$i] ?? null,
-                    'bm'     => $request->bm[$i] ?? null,
                     'pphd'   => $request->pphd[$i] ?? null,
                     'noted'  => $request->noted[$i] ?? null,
                 ];
@@ -281,8 +279,6 @@ class TpoController extends Controller
                             'odisa' => $odisa,
                             'edeld'  => $request->edeld[$i] ?? null,
                             'earrd'  => $request->earrd[$i] ?? null,
-                            'hsn'    => $request->hsn[$i] ?? null,
-                            'bm'     => $request->bm[$i] ?? null,
                             'pphd'   => $request->pphd[$i] ?? null,
                             'noted'  => $request->noted[$i] ?? null,
                         ],
