@@ -72,7 +72,9 @@
 
                         <div class="col-md-4 mt-3">
                             <label class="form-label">PPn (%)</label>
-                            <input type="number" class="form-control" name="ppn[]" id="ppn-${invoiceIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                            <input type="text" class="form-control" name="ppn[]" id="ppn-${invoiceIndex}" value="{{ $defaultPpn }}"
+                                oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
+                                onblur="this.value = this.value.replace(',', '.')">
                         </div>
 
                         <div class="col-md-4 mt-3">

@@ -1,5 +1,4 @@
 <script>
-    // mulai dari jumlah invoice lama (agar old() juga keitung)
     let invoiceIndex = document.querySelectorAll('#accordionInvoiceLocInv .accordion-item').length;
 
     function addInvoiceLocInv() {
@@ -51,7 +50,14 @@
                             <label for="inqty-${currentIndex}" class="form-label">Invoice Quantity</label>
                             <div class="input-group">
                                 <input type="text" class="form-control" name="inqty[]" id="inqty-${currentIndex}"
-                                oninput="let poqty = document.getElementById('poqty-${invoiceIndex }').value; if (Number(this.value) > Number(poqty)) { Swal.fire({ title: 'Peringatan', text: 'Jumlah Invoice qty tidak boleh lebih besar dari jumlah PO qty', icon: 'error' }); this.value = poqty; }">
+                                    oninput="
+                                        this.value = this.value.replace(/[^0-9]/g, '');
+                                        const poqty = Number(document.getElementById('poqty-${currentIndex}')?.value || 0);
+                                        if (Number(this.value) > poqty) {
+                                            Swal.fire({ title: 'Peringatan', text: 'Jumlah Invoice qty tidak boleh lebih besar dari jumlah PO qty', icon: 'error' });
+                                            this.value = poqty;
+                                        }
+                                    ">
                                 <span class="input-group-text unit-label"></span>
                             </div>
                         </div>
@@ -73,12 +79,16 @@
 
                         <div class="col-md-4 mt-3">
                             <label class="form-label">PPn (%)</label>
-                            <input type="number" class="form-control" name="ppn[]" id="ppn-${currentIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                            <input type="text" class="form-control" name="ppn[]" id="ppn-${currentIndex}" value="{{ $defaultPpn }}"
+                                oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
+                                onblur="this.value = this.value.replace(',', '.')">
                         </div>
 
                         <div class="col-md-4 mt-3">
                             <label class="form-label">PPnBM (%)</label>
-                            <input type="number" class="form-control" name="ppnbm[]" id="ppnbm-${currentIndex}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                            <input type="text" class="form-control" name="ppnbm[]" id="ppnbm-${currentIndex}"
+                                oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
+                                onblur="this.value = this.value.replace(',', '.')">
                         </div>
 
                         <div class="col-md-4 mt-3">
@@ -94,14 +104,12 @@
 
         accordion.appendChild(newItem);
 
-        // otomatis buka accordion yang baru dibuat
-        const collapse = new bootstrap.Collapse(document.getElementById(`barang-${currentIndex}`), { show: true });
+        new bootstrap.Collapse(document.getElementById(`barang-${currentIndex}`), { show: true });
 
-        // re-init select2 & currency formatting untuk elemen baru
         $(`#locinv-pono-${currentIndex}`).select2({ theme: 'bootstrap-5', width: '100%' });
         $(`#locinv-opron-${currentIndex}`).select2({ theme: 'bootstrap-5', width: '100%' });
 
-        const supno = $('select[name="supno"]').val();
+        const supno = $('input[name="supno"]').val();
         const $ponoSelect = $(`#locinv-pono-${currentIndex}`);
 
         if (supno) {
@@ -125,22 +133,7 @@
                     $ponoSelect.html('<option value="">Gagal memuat data PO</option>');
                 }
             });
-        } else {
-            $ponoSelect.html('<option value="">Pilih supplier dulu di header</option>');
         }
-
-        // observer currency formatting biar langsung berlaku
-        const currencySelect = $('.currency-selector').val() || 'IDR';
-        document.querySelectorAll(`#accordion-item-${currentIndex} .currency`).forEach(function(input) {
-            const rawValue = input.value.replace(/[^\d]/g, '');
-            if (rawValue) {
-                input.value = new Intl.NumberFormat('id-ID', {
-                    style: 'currency',
-                    currency: currencySelect,
-                    minimumFractionDigits: 0
-                }).format(rawValue);
-            }
-        });
 
         invoiceIndex++;
     }

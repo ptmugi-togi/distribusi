@@ -43,7 +43,9 @@
                     @foreach ($invoice as $i)
                     <tr>
                         <td>{{ $i->vendor->supna ?? '-' }}</td>
-                        <td class="text-center">{{ $i->invno}}</td>
+                        <td class="text-center" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $i->invno }}">
+                            {{ $i->invno }}
+                        </td>
                         <td class="text-center" data-order="{{ \Carbon\Carbon::parse($i->invdt)->format('Y-m-d') }}">
                             {{ \Carbon\Carbon::parse($i->invdt)->format('d/m/Y') }}
                         </td>

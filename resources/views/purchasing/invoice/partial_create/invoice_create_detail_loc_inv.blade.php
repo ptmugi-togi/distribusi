@@ -11,14 +11,14 @@
         <div class="accordion-body">
             <div class="row">
                 <div class="col-md-6 mt-3">
-                    <label for="pono" class="form-label">No. PO <span class="text-danger">*</span></label>
+                    <label for="pono" class="form-label">PO No. <span class="text-danger">*</span></label>
                     <select class="select2 form-control" name="pono[]" id="locinv-pono-{{ $i }}" required>
                         <option value="" disabled {{ old('pono.'. $i) ? '' : 'selected' }}>Silahkan pilih Supplier terlebih dahulu</option>
                     </select>
                 </div>
 
                 <div class="col-md-6 mt-3">
-                    <label for="opron" class="form-label">Barang <span class="text-danger">*</span></label>
+                    <label for="opron" class="form-label">Product <span class="text-danger">*</span></label>
                     <select class="select2 form-control opron-select" name="opron[]" id="locinv-opron-{{ $i }}" required>
                         <option value="" disabled {{ old('opron.'. $i) ? '' : 'selected' }}>Silahkan pilih PO No. terlebih dahulu</option>
                     </select>
@@ -58,8 +58,11 @@
                 </div>
 
                 <div class="col-md-4 mt-3">
-                    <label for="ppn" class="form-label">PPn (%)</label>
-                    <input type="number" class="form-control" name="ppn[]" id="ppn-{{ $i }}" value="{{ old('ppn.'. $i) }}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <label for="ppn-{{ $i }}" class="form-label">PPn (%)</label>
+                    <input type="text" class="form-control" name="ppn[]" id="ppn-{{ $i }}" 
+                        value="{{ old('ppn.'. $i, $defaultPpn) }}"
+                        oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
+                        onblur="this.value = this.value.replace(',', '.')">
                 </div>
 
                 <div class="col-md-4 mt-3">

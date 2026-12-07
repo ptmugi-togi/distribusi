@@ -5,7 +5,7 @@
             <option value="" disabled {{ old('supno') ? '' : 'selected' }}>Silahkan pilih Supplier</option>
             @foreach($vendors->where('vgrp', 'I') as $v)
                 <option
-                    value="{{ $v->supno }}"
+                    value="{{ $v->supno }}" data-topay="{{ $v->topay ?? 0 }}"
                     {{ old('supno') == $v->supno ? 'selected' : '' }}>
                     {{ $v->supno }} - {{ $v->supna }}
                 </option>
@@ -15,7 +15,10 @@
 
     <div class="col-md-6 mt-3">
         <label for="invno" class="form-label">Invoice no.</label><span class="text-danger"> *</span>
-        <input type="text" class="form-control" name="invno" id="invno-import" value="{{ old('invno') }}" required>
+        <input type="text" class="form-control" name="invno" id="invno" value="{{ old('invno') }}" maxlength="105" required>
+        <div class="form-text text-danger text-end" style="font-size: 0.7rem;">
+            Maksimal 100 karakter
+        </div>
         @error('invno')
             <span class="text-danger">
                 <strong>{{ $message }}</strong>
@@ -30,7 +33,7 @@
 
     <div class="col-md-6 mt-3">
         <label for="duedt" class="form-label">Due Date</label><span class="text-danger"> *</span>
-        <input type="date" class="form-control" name="duedt" id="duedt-import" value="{{ old('duedt') }}" required>
+        <input type="date" class="form-control" name="duedt" id="duedt-import" value="{{ old('duedt') }}" required readonly style="background-color: #e9ecef;">
     </div>
 
     <div class="col-md-6 mt-3">
@@ -48,7 +51,17 @@
         <input type="text" class="form-control" name="blnum" id="blnum-import" value="{{ old('blnum') }}" readonly style="background-color: #e9ecef">
     </div>
 
-    <div class="col-md-6 mt-3">
+    <div class="col-md-4 mt-3">
+        <label for="prcba" class="form-label">Price Basis</label><span class="text-danger"> *</span>
+        <select class="select2 form-control" name="prcba" id="prcba-import" style="width: 100%;" required>
+            <option value="" {{ old('prcba') == '' ? 'selected' : '' }} disabled selected>Silahkan pilih Price Basis</option>
+            <option value="CIF" {{ old('prcba') == 'CIF' ? 'selected' : '' }}>CIF (COST, INSURANCE & FREIGHT)</option>
+            <option value="CNF" {{ old('prcba') == 'CNF' ? 'selected' : '' }}>CNF (COST AND FREIGHT)</option>
+            <option value="EXW" {{ old('prcba') == 'EXW' ? 'selected' : '' }}>EXW (EX WORK PRICE)</option>
+        </select>
+    </div>
+
+    <div class="col-md-4 mt-3">
         <label for="curco" class="form-label">Currency Code</label><span class="text-danger"> *</span>
         <select class="select2 form-control currency-selector" name="curco" id="currency-import" style="width: 100%;" required>
             <option value="" {{ old('curco') == '' ? 'selected' : '' }} disabled selected>Silahkan pilih Currency Code</option>
@@ -62,13 +75,13 @@
         </select>
     </div>
     
-    <div class="col-md-6 mt-3">
+    <div class="col-md-4 mt-3">
         <label for="crate" class="form-label">Rate</label>
         <input type="text" class="form-control currency-idr" name="crate" id="crate-import" value="{{ old('crate') }}">
     </div>
 
     <div class="col-md-6 mt-3">
-        <label for="tfreight" class="form-label">Freight</label><span class="text-danger"> *</span>
+        <label for="tfreight" class="form-label">Freight</label>
         <input type="text" class="form-control currency" name="tfreight" id="tfreight-import" value="{{ old('tfreight') }}">
     </div>
 

@@ -86,16 +86,19 @@ class InvoiceController extends Controller
     public function create()
     {
         $userBraco = Auth::user()->cabang;
+        $defaultPpn = DB::table('mtaxes')
+            ->where('braco', $userBraco)
+            ->value('taxes') ?? 0;
         $invoice = InvoiceHdr::with(['currency', 'branches', 'formcode'])->get();
-        $vendors = Mvendor::select('supno','supna', 'vgrp')->orderBy('supno')->get();
+        $vendors = Mvendor::select('supno','supna', 'vgrp', 'topay')->orderBy('supno')->get();
         $po = DB::table('pohdr_tbl')->select('pono','supno')->where('supno', '!=', '')->orderBy('pono')->get();
         $hsnList = DB::table('mhsno_tbl')
-            ->select('hsn', 'bm')
+            ->select('*')
             ->orderBy('hsn')
             ->get();
 
         $crates = DB::table('mcurco_tbl')->pluck('crate', 'curco');
-        return view('purchasing.invoice.invoice_create', compact('userBraco', 'invoice', 'vendors', 'po', 'hsnList', 'crates'));
+        return view('purchasing.invoice.invoice_create', compact('userBraco', 'defaultPpn', 'invoice', 'vendors', 'po', 'hsnList', 'crates'));
     }
 
     /**
@@ -119,6 +122,7 @@ class InvoiceController extends Controller
                 'invno'     => $request->invno,
                 'invdt'     => $request->invdt,
                 'duedt'     => $request->duedt,
+                'prcba'     => $request->prcba,
                 'curco'     => $request->curco,
                 'tfreight'  => $request->tfreight ?? 0,
                 'taxno'     => $request->taxno,
@@ -139,8 +143,10 @@ class InvoiceController extends Controller
             $oprons = $request->opron ?? [];
             foreach ($oprons as $i => $opron) {
                 $pono   = $request->pono[$i] ?? null;
-                $inqty  = $request->inqty[$i] ?? null;
+                $inqty  = (float) str_replace(',', '', $request->inqty[$i] ?? 0);
                 $poqty  = $request->poqty[$i] ?? null;
+                $inprc = (float) str_replace(',', '', $request->inprc[$i] ?? 0);
+                $ewprc = ($request->potype === 'PI') ? $inprc : (float) str_replace(',', '', $request->ewprc[$i] ?? 0);
 
                 DB::table('tsupid_tbl')->insert([
                     'invno'     => $request->invno,
@@ -149,12 +155,12 @@ class InvoiceController extends Controller
                     'opron'     => $opron,
                     'inqty'     => $inqty,
                     'stdqt'     => $request->stdqt[$i] ?? 0,
-                    'inprc'     => $request->inprc[$i] ?? 0,
-                    'inamt'     => ((float) str_replace(',', '', $inqty)) * ((float) str_replace(',', '', $request->inprc[$i] ?? 0)),
+                    'inprc'     => $inprc,
+                    'inamt'     => $inqty * $inprc,
                     'curco'     => $request->curco,
-                    'ewprc'     => $request->ewprc[$i] ?? 0,
+                    'ewprc'     => $ewprc,
                     'fobch'     => $request->fobch[$i] ?? 0,
-                    'frcst'     => $request->tfreight ?? 0,
+                    'frcst'     => $request->frcst[$i] ?? 0,
                     'incst'     => $request->incst[$i] ?? 0,
                     'hsn'       => $request->hsn[$i] ?? null,
                     'bm'        => $request->bm[$i] ?? 0,
@@ -197,12 +203,13 @@ class InvoiceController extends Controller
     public function show(string $id)
     {
         $invoice = InvoiceHdr::with(['vendor'])->findOrFail($id);
-        $invoice->details = \DB::table('tsupid_tbl as d')
+        $invoice->details = DB::table('tsupid_tbl as d')
             ->leftJoin('podtl_tbl as p', function ($join) {
                 $join->on('d.pono', '=', 'p.pono')
                     ->on('d.opron', '=', 'p.opron');
             })
             ->leftJoin('mpromas as m', 'd.opron', '=', 'm.opron')
+            ->leftJoin('mhsno_tbl as h', 'd.hsn', '=', 'h.hsn')
             ->where('d.invno', $invoice->invno)
             ->select(
                 'd.*',
@@ -210,7 +217,8 @@ class InvoiceController extends Controller
                 'p.netpr',
                 'p.stdqu',
                 'p.poqty',
-                'm.prona'
+                'm.prona',
+                'h.descr as hsn_descr'
             )
             ->get();
         
@@ -223,6 +231,11 @@ class InvoiceController extends Controller
     public function edit(string $id)
     {
         $invoice = InvoiceHdr::with('vendor')->where('invno', $id)->firstOrFail();
+        
+        $braco = $invoice->braco ?? Auth::user()->cabang;
+        $defaultPpn = DB::table('mtaxes')
+            ->where('braco', $braco)
+            ->value('taxes') ?? 0;
 
         $details = DB::table('tsupid_tbl as d')
             ->leftJoin('podtl_tbl as p', function ($join) {
@@ -247,11 +260,11 @@ class InvoiceController extends Controller
             ->orderBy('pono')
             ->get();
         $hsnList = DB::table('mhsno_tbl')
-            ->select('hsn', 'bm')
+            ->select('*')
             ->orderBy('hsn')
             ->get();
 
-        return view('purchasing.invoice.invoice_edit', compact('invoice', 'details', 'vendors', 'po', 'hsnList'));
+        return view('purchasing.invoice.invoice_edit', compact('invoice', 'defaultPpn', 'details', 'vendors', 'po', 'hsnList'));
     }
 
 
@@ -264,12 +277,15 @@ class InvoiceController extends Controller
 
         try {
             $grandTotal = 0;
+            $potyp = $request->potyp ?? $request->potype ?? DB::table('tsupid_tbl')->where('invno', $id)->value('potyp');
 
             foreach ($request->pono ?? [] as $i => $pono) {
                 $opron = $request->opron[$i] ?? null;
                 $inqty = (float) str_replace(',', '', $request->inqty[$i] ?? 0);
                 $inprc = (float) str_replace(',', '', $request->inprc[$i] ?? 0);
-                $inamt = (float) str_replace(',', '', $request->inamt[$i] ?? ($inqty * $inprc));
+                $inamt = $inqty * $inprc;
+
+                $ewprc = ($potyp === 'PI') ? $inprc : (float) str_replace(',', '', $request->ewprc[$i] ?? 0);
 
                 $ppn   = (float) str_replace(',', '.', $request->ppn[$i] ?? 0);
                 $ppnbm = (float) str_replace(',', '.', $request->ppnbm[$i] ?? 0);
@@ -288,11 +304,12 @@ class InvoiceController extends Controller
                     'stdqt'  => $request->stdqt[$i] ?? '',
                     'inprc'  => $inprc,
                     'inamt'  => $inamt,
-                    'ewprc'  => $request->ewprc[$i] ?? null,
-                    'fobch'  => $request->fobch[$i] ?? null,
-                    'incst'  => $request->incst[$i] ?? null,
+                    'ewprc'  => $ewprc,
+                    'fobch'  => isset($request->fobch[$i]) ? (float) str_replace(',', '', $request->fobch[$i]) : null,
+                    'frcst'  => isset($request->frcst[$i]) ? (float) str_replace(',', '', $request->frcst[$i]) : null,
+                    'incst'  => isset($request->incst[$i]) ? (float) str_replace(',', '', $request->incst[$i]) : null,
                     'hsn'    => $request->hsn[$i] ?? null,
-                    'bm'     => $request->bm[$i] ?? null,
+                    'bm'     => isset($request->bm[$i]) ? (float) str_replace(',', '.', $request->bm[$i]) : null,
                     'ppn'    => $ppn,
                     'ppnbm'  => $ppnbm,
                     'pph'    => $pph,
@@ -316,7 +333,7 @@ class InvoiceController extends Controller
                 } else {
                     $payload = array_merge($payload, [
                         'invno' => $id,
-                        'potyp' => $request->potyp ?? $request->potype ?? null,
+                        'potyp' => $potyp,
                         'curco' => $request->curco,
                     ]);
                     DB::table('tsupid_tbl')->insert($payload);
@@ -333,7 +350,9 @@ class InvoiceController extends Controller
             DB::table('tsupih_tbl')
                 ->where('invno', $id)
                 ->update([
-                    'amount' => $grandTotal,
+                    'amount'     => $grandTotal,
+                    'updated_at' => now(),
+                    'updated_by' => Auth::user()->name,
                 ]);
 
             Log::info('Update invoice', [

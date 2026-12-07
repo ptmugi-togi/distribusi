@@ -216,6 +216,39 @@
             });
         </script>
 
+        {{-- update due date from topay supplier --}}
+        <script>
+            function updateDueDate($section) {
+                const invdtVal = $section.find('input[name="invdt"]').val();
+                const topay = parseInt($section.find('select[name="supno"]').find(':selected').data('topay')) || 0;
+                const $duedtInput = $section.find('input[name="duedt"]');
+
+                if (!invdtVal) {
+                    $duedtInput.val('');
+                    return;
+                }
+
+                // Parse YYYY-MM-DD secara lokal agar tidak geser timezone
+                const [year, month, day] = invdtVal.split('-').map(Number);
+                const dateObj = new Date(year, month - 1, day);
+                dateObj.setDate(dateObj.getDate() + topay);
+
+                const yyyy = dateObj.getFullYear();
+                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dd = String(dateObj.getDate()).padStart(2, '0');
+
+                $duedtInput.val(`${yyyy}-${mm}-${dd}`);
+            }
+
+            // Trigger saat Invoice Date berubah atau Supplier berubah
+            $(document).on('change', 'input[name="invdt"], select[name="supno"]', function () {
+                const $section = $(this).closest('#content-import, #content-loc-inv');
+                if ($section.length) {
+                    updateDueDate($section);
+                }
+            });
+        </script>
+
         {{-- price input --}}
         <script>
             document.addEventListener("DOMContentLoaded", function () {
@@ -669,7 +702,10 @@
         <script>
             $(document).on('change', '.hsn-select', function () {
                 const selectedBM = $(this).find(':selected').data('bm') || '';
+                const selectedPpnBm = $(this).find(':selected').data('ppnbm') || '';
+
                 $(this).closest('.accordion-body').find('input[name="bm[]"]').val(selectedBM);
+                $(this).closest('.accordion-body').find('input[name="ppnbm[]"]').val(selectedPpnBm);
             });
         </script>
 

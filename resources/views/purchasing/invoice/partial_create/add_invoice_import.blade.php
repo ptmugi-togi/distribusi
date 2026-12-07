@@ -70,17 +70,19 @@
                             <input type="text" class="form-control currency" name="inamt[]" id="inamt-${invoiceImport}" style="background-color: #e9ecef;" readonly>
                         </div>
 
-                        <div class="col-md-6 mt-3">
-                            <label for="ewprc-${invoiceImport}" class="form-label">Ex-work Price</label>
-                            <input type="text" class="form-control currency" name="ewprc[]" id="ewprc-${invoiceImport}">
-                        </div>
+                        <input type="hidden" class="form-control currency" name="ewprc[]" id="ewprc-${invoiceImport}">
 
-                        <div class="col-md-6 mt-3">
+                        <div class="col-md-4 mt-3">
                             <label for="fobch-${invoiceImport}" class="form-label">FOB Charges</label>
                             <input type="text" class="form-control currency" name="fobch[]" id="fobch-${invoiceImport}">
                         </div>
 
-                        <div class="col-md-6 mt-3">
+                        <div class="col-md-4 mt-3">
+                            <label for="frcst-${invoiceImport}" class="form-label">Freight</label>
+                            <input type="text" class="form-control currency" name="frcst[]" id="frcst-import-detail-${invoiceImport}">
+                        </div>
+
+                        <div class="col-md-4 mt-3">
                             <label for="incst-${invoiceImport}" class="form-label">Insurance</label>
                             <input type="text" class="form-control currency" name="incst[]" id="incst-${invoiceImport}">
                         </div>
@@ -90,7 +92,7 @@
                             <select class="select2 form-control hsn-select" name="hsn[]" id="hsn-${invoiceImport}">
                                 <option value="" disabled selected>Pilih HS no.</option>
                                 @foreach ($hsnList as $h)
-                                    <option value="{{ $h->hsn }}" data-bm="{{ $h->bm }}">{{ $h->hsn }}</option>
+                                    <option value="{{ $h->hsn }}" data-bm="{{ $h->bm }}" data-ppnbm="{{ $h->ppnbm }}">{{ $h->hsn }} - {{ $h->descr }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -100,19 +102,21 @@
                             <input type="number" class="form-control" name="bm[]" id="bm-${invoiceImport}" readonly style="background-color:#e9ecef;">
                         </div>
 
-                        <div class="col-md-2 mt-3">
+                        <div class="col-md-4 mt-3">
                             <label for="ppn-${invoiceImport}" class="form-label">PPn (%)</label>
-                            <input type="number" class="form-control" name="ppn[]" id="ppn-${invoiceImport}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                            <input type="text" class="form-control" name="ppn[]" id="ppn-${invoiceImport}" value="{{ $defaultPpn }}"
+                                oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
+                                onblur="this.value = this.value.replace(',', '.')">
                         </div>
 
-                        <div class="col-md-2 mt-3">
+                        <div class="col-md-4 mt-3">
                             <label for="ppnbm-${invoiceImport}" class="form-label">PPnBM (%)</label>
-                            <input type="number" class="form-control" name="ppnbm[]" id="ppnbm-${invoiceImport}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                            <input type="number" class="form-control" name="ppnbm[]" id="ppnbm-${invoiceImport}" readonly style="background-color:#e9ecef;">
                         </div>
 
-                        <div class="col-md-2 mt-3">
+                        <div class="col-md-4 mt-3">
                             <label for="pph-${invoiceImport}" class="form-label">PPh (%)</label>
-                            <input type="text" class="form-control" name="pph[]" 
+                            <input type="text" class="form-control" name="pph[]" value="{{ '2.5' }}"
                                 oninput="this.value = this.value.replace(/[^0-9.,-]/g, '').replace(/(?!^)-/g, '')" 
                                 onblur="this.value = this.value.replace(',', '.')">
                         </div>

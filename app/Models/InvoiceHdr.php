@@ -20,6 +20,7 @@ class invoiceHdr extends Model
         'formc',
         'invno',
         'duedt',
+        'prcba',
         'rinum',
         'blnum',
         'invdt',
