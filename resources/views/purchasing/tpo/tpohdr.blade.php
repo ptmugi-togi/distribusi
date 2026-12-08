@@ -66,10 +66,10 @@
           ajax: "{{ route('tpo.datatable') }}",
           order: [[6, 'desc']], // sorting default berdasarkan created_at
           columns: [
-            { data: 'pono', name: 'tpohdr.pono' },
-            { data: 'potype', name: 'tpohdr.potype', className: 'text-center' },
-            { data: 'vendor_name', name: 'msupmas_tbl.supna' },
-            { data: 'podat', name: 'tpohdr.podat', className: 'text-center' },
+            { data: 'pono'},
+            { data: 'potype', className: 'text-center' },
+            { data: 'vendor_name' },
+            { data: 'podat', className: 'text-center' },
             {
               data: 'print_url',
               orderable: false,
