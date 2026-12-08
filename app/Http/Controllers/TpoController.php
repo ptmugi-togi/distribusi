@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 use App\Models\TpoHdr;
 use App\Models\TpoDtl;
 use App\Models\Mvendor;
@@ -18,10 +19,86 @@ class TpoController extends Controller
      */
     public function index()
     {
-        $tpohdr = TpoHdr::with(['vendor', 'tpodtl'])
-                    ->orderBy('podat','desc')
-                    ->get();
-        return view('purchasing.tpo.tpohdr', compact('tpohdr'));
+        return view('purchasing.tpo.tpohdr');
+    }
+
+    public function datatable(Request $request)
+    {
+        $query = DB::table('pohdr_tbl')
+            ->leftJoin('mvendor_tbl', 'pohdr_tbl.supno', '=', 'mvendor_tbl.supno')
+            ->select(
+                'pohdr_tbl.pono',
+                'pohdr_tbl.potype',
+                'pohdr_tbl.podat',
+                'pohdr_tbl.formc',
+                'pohdr_tbl.created_at',
+                'mvendor_tbl.supna as vendor_name',
+                DB::raw('NOT EXISTS (
+                    SELECT 1 FROM podtl_tbl 
+                    WHERE podtl_tbl.pono = pohdr_tbl.pono 
+                    AND (podtl_tbl.rcqty != 0 OR podtl_tbl.inqty != 0)
+                ) as can_delete')
+            );
+
+        $recordsTotal = DB::table('pohdr_tbl')->count();
+
+        // Filter pencarian DataTables
+        if ($search = $request->input('search.value')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('pohdr_tbl.pono', 'like', "%{$search}%")
+                ->orWhere('pohdr_tbl.potype', 'like', "%{$search}%")
+                ->orWhere('mvendor_tbl.supna', 'like', "%{$search}%");
+            });
+        }
+
+        $recordsFiltered = (clone $query)->count();
+
+        // Mapping sorting kolom dari DataTables
+        $columns = [
+            0 => 'pohdr_tbl.pono',
+            1 => 'pohdr_tbl.potype',
+            2 => 'mvendor_tbl.supna',
+            3 => 'pohdr_tbl.podat',
+            6 => 'pohdr_tbl.created_at',
+        ];
+
+        $orderColIndex = (int) $request->input('order.0.column', 6);
+        $orderDir      = $request->input('order.0.dir', 'desc') === 'asc' ? 'asc' : 'desc';
+        $orderBy       = $columns[$orderColIndex] ?? 'pohdr_tbl.created_at';
+
+        $start  = (int) $request->input('start', 0);
+        $length = (int) $request->input('length', 10);
+
+        $rows = $query->orderBy($orderBy, $orderDir)
+            ->skip($start)
+            ->take($length)
+            ->get();
+
+        $data = $rows->map(function ($row) {
+            $printUrl = null;
+            if (in_array($row->formc, ['PO', 'PN'])) {
+                $printUrl = route('pdf.print', $row->pono);
+            } elseif ($row->formc === 'PI') {
+                $printUrl = route('pdf_pi.print', $row->pono);
+            }
+
+            return [
+                'pono'        => $row->pono,
+                'potype'      => $row->potype ?? '-',
+                'vendor_name' => $row->vendor_name ?? '-',
+                'podat'       => $row->podat ? Carbon::parse($row->podat)->format('d/m/Y') : '-',
+                'print_url'   => $printUrl,
+                'can_delete'  => (bool) $row->can_delete,
+                'created_at'  => $row->created_at ? Carbon::parse($row->created_at)->format('d/m/Y H:i:s') : '-',
+            ];
+        });
+
+        return response()->json([
+            'draw'            => (int) $request->input('draw'),
+            'recordsTotal'    => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data'            => $data,
+        ]);
     }
 
     public function getCurrencyRate($curco)

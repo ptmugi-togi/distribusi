@@ -39,47 +39,7 @@
                       <th class="text-center">Created At</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    @foreach ($tpohdr as $tpo)
-                    <tr>
-                      <td>{{ $tpo->pono }}</td>
-                      <td class="text-center">{{ $tpo->potype ?? '-' }}</td>
-                      <td>{{ $tpo->vendor->supna ?? '-' }}</td>
-                      <td class="text-center" data-order="{{ \Carbon\Carbon::parse($tpo->podat)->format('Y-m-d') }}">
-                        {{ \Carbon\Carbon::parse($tpo->podat)->format('d/m/Y') }}
-                      </td>
-                      <td class="text-center">
-                        @if ($tpo->formc === 'PO' || $tpo->formc === 'PN')
-                            <a href="{{ route('pdf.print', $tpo->pono) }}" 
-                              class="badge bg-success" target="_blank">
-                              <i class="bi bi-file-earmark-arrow-down"></i> Print
-                            </a>
-                        @elseif ($tpo->formc === 'PI')
-                            <a href="{{ route('pdf_pi.print', $tpo->pono) }}" 
-                              class="badge bg-success" target="_blank">
-                              <i class="bi bi-file-earmark-arrow-down"></i> Print
-                            </a>
-                        @endif 
-                      </td>
-                      <td class="text-center">
-                        <a href="/tpo/{{ $tpo->pono }}/detail" class="badge bg-primary" data-tooltip="true" data-bs-placement="top" title="Detail"><i class="bi bi-info-circle"></i></a>
-                        <a href="/tpo/{{ $tpo->pono }}/edit" class="badge bg-warning" data-tooltip="true" data-bs-placement="top" title="Edit"><i class="bi bi-pencil"></i></a>
-                        @if($tpo->tpodtl->every(fn($d) => $d->rcqty == 0 && $d->inqty == 0))
-                          <form id="delete-tpo-{{ $tpo->pono }}" action="{{ url('/tpo/'.$tpo->pono.'/delete') }}" method="POST" style="display:inline;">
-                              @csrf
-                              @method('DELETE')
-                              <a class="badge bg-danger btn-delete-tpo" data-pono="{{ $tpo->pono }}" data-tooltip="true" data-bs-placement="top" title="Delete" style="cursor: pointer;">
-                                  <i class="bi bi-trash"></i>
-                              </a>
-                          </form>
-                        @endif
-                      </td>
-                      <td class="text-center" data-order="{{ \Carbon\Carbon::parse($tpo->created_at)->format('Y-m-d H:i:s') }}">
-                        {{ \Carbon\Carbon::parse($tpo->created_at)->format('d/m/Y H:i:s') }}
-                      </td>
-                    </tr>
-                    @endforeach
-                  </tbody>
+                  <tbody></tbody>
                 </table>
               </div>
             </div>
@@ -88,61 +48,107 @@
     </section>
   </main>
 
-    @push('scripts')
-        <script>
-          $(function () {
-            $('#myTable').DataTable({
-              destroy: true,
-              order: [[6, 'desc']], // sorting berdasarkan created at
-              stateSave: false,
-              responsive: true,
-              columnDefs: [
-                { targets: [6], visible: false } //ilangin tabel created at, karna hanya untuk sorting saja
-              ]
-            });
-          });
-        </script>
+  {{-- Form DELETE reusable untuk SweetAlert --}}
+  <form id="delete-tpo-form" method="POST" style="display:none;">
+      @csrf
+      @method('DELETE')
+  </form>
 
-        {{-- modal hapus data po --}}
-        <script>
-          document.addEventListener('DOMContentLoaded', function () {
-              // Event delegation untuk semua tombol hapus
-              $(document).on('click', '.btn-delete-tpo', function (e) {
-                  e.preventDefault();
+  @push('scripts')
+    <script>
+      $(function () {
+        $('#myTable').DataTable({
+          processing: true,
+          serverSide: true,
+          destroy: true,
+          responsive: true,
+          stateSave: false,
+          ajax: "{{ route('tpo.datatable') }}",
+          order: [[6, 'desc']], // sorting default berdasarkan created_at
+          columns: [
+            { data: 'pono', name: 'tpohdr.pono' },
+            { data: 'potype', name: 'tpohdr.potype', className: 'text-center' },
+            { data: 'vendor_name', name: 'msupmas_tbl.supna' },
+            { data: 'podat', name: 'tpohdr.podat', className: 'text-center' },
+            {
+              data: 'print_url',
+              orderable: false,
+              searchable: false,
+              className: 'text-center',
+              render: function (url) {
+                if (!url) return '';
+                return `<a href="${url}" class="badge bg-success" target="_blank">
+                          <i class="bi bi-file-earmark-arrow-down"></i> Print
+                        </a>`;
+              }
+            },
+            {
+              data: 'pono',
+              orderable: false,
+              searchable: false,
+              className: 'text-center',
+              render: function (pono, type, row) {
+                let deleteBtn = '';
+                if (row.can_delete) {
+                  deleteBtn = `
+                    <a class="badge bg-danger btn-delete-tpo" data-pono="${pono}" data-tooltip="true" data-bs-placement="top" title="Delete" style="cursor: pointer;">
+                        <i class="bi bi-trash"></i>
+                    </a>`;
+                }
 
-                  const pono = $(this).data('pono');
-                  const form = document.getElementById(`delete-tpo-${pono}`);
+                return `
+                  <a href="/tpo/${pono}/detail" class="badge bg-primary" data-tooltip="true" data-bs-placement="top" title="Detail"><i class="bi bi-info-circle"></i></a>
+                  <a href="/tpo/${pono}/edit" class="badge bg-warning" data-tooltip="true" data-bs-placement="top" title="Edit"><i class="bi bi-pencil"></i></a>
+                  ${deleteBtn}
+                `;
+              }
+            },
+            { data: 'created_at', name: 'tpohdr.created_at', visible: false }
+          ],
+          drawCallback: function () {
+            $('[data-tooltip="true"]').tooltip();
+          }
+        });
+      });
+    </script>
 
-                  Swal.fire({
-                      title: 'Hapus TPO?',
-                      text: `Yakin ingin menghapus data PO "${pono}" ini?`,
-                      icon: 'warning',
-                      showCancelButton: true,
-                      confirmButtonText: 'Ya, Hapus!',
-                      cancelButtonText: 'Batal',
-                      confirmButtonColor: '#d33',
-                      cancelButtonColor: '#6c757d'
-                  }).then((result) => {
-                      if (result.isConfirmed) {
-                          Swal.fire({
-                              title: 'Menghapus...',
-                              text: 'Mohon tunggu sebentar.',
-                              icon: 'info',
-                              allowOutsideClick: false,
-                              allowEscapeKey: false,
-                              showConfirmButton: false,
-                              didOpen: () => {
-                                  Swal.showLoading();
-                                  form.submit(); // kirim form DELETE
-                              }
-                          });
-                      }
-                  });
+    {{-- Modal hapus data PO --}}
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+          $(document).on('click', '.btn-delete-tpo', function (e) {
+              e.preventDefault();
+
+              const pono = $(this).data('pono');
+              const form = document.getElementById('delete-tpo-form');
+              form.action = `/tpo/${pono}/delete`;
+
+              Swal.fire({
+                  title: 'Hapus TPO?',
+                  text: `Yakin ingin menghapus data PO "${pono}" ini?`,
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonText: 'Ya, Hapus!',
+                  cancelButtonText: 'Batal',
+                  confirmButtonColor: '#d33',
+                  cancelButtonColor: '#6c757d'
+              }).then((result) => {
+                  if (result.isConfirmed) {
+                      Swal.fire({
+                          title: 'Menghapus...',
+                          text: 'Mohon tunggu sebentar.',
+                          icon: 'info',
+                          allowOutsideClick: false,
+                          allowEscapeKey: false,
+                          showConfirmButton: false,
+                          didOpen: () => {
+                              Swal.showLoading();
+                              form.submit();
+                          }
+                      });
+                  }
               });
           });
-        </script>
-
-    @endpush
-
+      });
+    </script>
+  @endpush
 @endsection
-

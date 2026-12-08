@@ -182,6 +182,7 @@ Route::get('/roce/customerOc',[OcController::class,'customerOc'])->middleware('a
 Route::resource('/roce', OcController::class)->middleware('auth');
 
 Route::get('/tpo', [TpoController::class,'index'])->middleware('auth')->name('tpo.index');
+Route::get('po/datatable', [TpoController::class, 'datatable'])->name('tpo.datatable');
 Route::get('/get-vendors-by-potype/{potype}', [TpoController::class, 'getVendorsByPotype']);
 Route::get('/get-currency-rate/{curco}', [TpoController::class, 'getCurrencyRate']);
 Route::get('/tpo/create', [TpoController::class, 'create'])->middleware('auth')->name('tpo.create');
