@@ -65,24 +65,28 @@ class LoginController extends Controller
         return redirect('/register')->with('success','Pengguna berhasil disimpan');
     }
 
-    public function updateUser(Request $request, User $user){
+    public function updateUser(Request $request, $id){
         $validasi= $request->validate([
             'name'=>'required|max:200',
+            'password'=>'nullable|string|min:5|max:255',
             'level'=>'required|max:200',
             'role'=>'required|max:200',
             'cabang'=>'required|max:200',
             'status'=>'required|max:200',
         ]);
-        if($request->password!=""){
-            $validasi['password']=bcrypt($validasi['password']);
+
+        if (empty($validasi['password'])) {
+            unset($validasi['password']);
         }
-        User::where('id',$request->id)
-                ->update($validasi);
+
+        $user = User::findOrFail($id);
+        $user->fill($validasi)->save();
+
         return redirect('/register')->with('success','Pengguna berhasil diubah');
     }
 
-    public function deleteUser(Request $request){
-        User::destroy($request->id);
+    public function deleteUser($id){
+        User::destroy($id);
         return redirect('/register')->with('success','Pengguna berhasil dihapus');
     }
 
