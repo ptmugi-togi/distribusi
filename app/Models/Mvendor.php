@@ -12,6 +12,26 @@ class Mvendor extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
-    // isi sesuai kolom nyata di mvendor_tbl
-    protected $fillable = ['supno','supna'];
+    protected $fillable = [
+        'supno',
+        'formc',
+        'title',
+        'prpos',
+        'supna',
+        'vgrp',
+        'taxrn',
+        'taxas',
+        'address',
+        'city',
+        'phone',
+        'fax',
+        'post',
+        'contact',
+        'topay',
+        'dopen',
+        'alpse',
+        'curco',
+        'braco',
+        'email',
+    ];
 }

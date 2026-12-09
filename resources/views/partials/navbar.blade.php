@@ -101,6 +101,11 @@
               <i class="bi bi-circle"></i><span>SubSubGroup</span>
               </a>
           </li>
+          <li>
+              <a href="{{ route('vendor.index') }}">
+              <i class="bi bi-circle"></i><span>Vendor</span>
+              </a>
+          </li>
         </ul>
       </li>
 

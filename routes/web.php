@@ -65,6 +65,7 @@ use App\Http\Controllers\GarantieCardReleaseController;
 use App\Http\Controllers\ApPaymentController;
 use App\Http\Controllers\ReportOutstandingApPaymentController;
 use App\Http\Controllers\HsCodeController;
+use App\Http\Controllers\VendorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -104,6 +105,9 @@ Route::resource('/mpgrup',PgrupController::class)->middleware('auth');
 Route::resource('/mbrand',BrandController::class)->middleware('auth');
 Route::resource('/mitype',ItypeController::class)->middleware('auth');
 Route::resource('/mcls',ClsController::class)->middleware('auth');
+
+Route::get('/mvendor/data', [VendorController::class, 'data'])->middleware('auth')->name('vendor.data');
+Route::resource('/mvendor', VendorController::class)->middleware('auth')->names('vendor');
 
 Route::get('/formc', [FormCodeController::class,'index'])->middleware('auth')->name('formc.index');
 Route::get('/formc/create', [FormCodeController::class,'create'])->middleware('auth')->name('formc.create');
