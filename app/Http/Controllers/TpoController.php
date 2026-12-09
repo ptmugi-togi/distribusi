@@ -185,10 +185,11 @@ class TpoController extends Controller
             foreach ($request->opron as $i => $opron) {
                 $price = floatval($request->price[$i] ?? 0);
                 $qty   = floatval($request->poqty[$i] ?? 0);
-                $berat = $isImport ? 0 : floatval($request->weigh[$i] ?? 0);
+                $berat = $isImport ? 0 : max(0, floatval($request->weigh[$i] ?? 0));
                 $pphd  = $isImport ? 0 : floatval($request->pphd[$i] ?? 0);
 
-                $lineGross = $price * $qty;
+                $weightFactor = $berat > 0 ? $berat : 1;
+                $lineGross = $price * $weightFactor * $qty;
                 $discType  = $request->odisc_type[$i] ?? 'percent';
                 $odisp     = floatval($request->odisp[$i] ?? 0);
                 $odisa     = floatval($request->odisa[$i] ?? 0);
@@ -343,11 +344,12 @@ class TpoController extends Controller
                 foreach ($request->opron as $i => $opron) {
                     $price = floatval($request->price[$i] ?? 0);
                     $qty   = floatval($request->poqty[$i] ?? 0);
-                    $berat = $isImport ? 0 : floatval($request->weigh[$i] ?? 0);
+                    $berat = $isImport ? 0 : max(0, floatval($request->weigh[$i] ?? 0));
                     $pphd  = $isImport ? 0 : floatval($request->pphd[$i] ?? 0);
                     $idpo  = $request->idpo[$i] ?? null;
 
-                    $lineGross = $price * $qty;
+                    $weightFactor = $berat > 0 ? $berat : 1;
+                    $lineGross = $price * $weightFactor * $qty;
                     $discType  = $request->odisc_type[$i] ?? 'percent';
                     $odisp     = floatval($request->odisp[$i] ?? 0);
                     $odisa     = floatval($request->odisa[$i] ?? 0);

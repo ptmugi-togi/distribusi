@@ -215,6 +215,7 @@
                     } else {
                         $('.pphd, .pph-header, .weigh, .meterai').prop('disabled', false);
                     }
+                    if (typeof recalculateAllTotals === 'function') recalculateAllTotals();
                 }
 
                 togglePphd();
@@ -401,13 +402,15 @@
                     const index  = item.id.split("-")[2];
                     const price  = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
                     const qty    = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
+                    const weight = parseFloat(document.getElementById(`weigh-${index}`)?.value) || 0;
                     const type   = document.getElementById(`odisc_type-${index}`)?.value || "percent";
                     const pphdEl = document.getElementById(`pphd-${index}`);
                     const pphd   = (!isImport && pphdEl && !pphdEl.disabled) ? (parseFloat(pphdEl.value) || 0) : 0;
 
                     const odispEl = document.getElementById(`odisp-${index}`);
                     const odisaEl = document.getElementById(`odisa-${index}`);
-                    const lineGross = price * qty;
+                    const weightFactor = !isImport && weight > 0 ? weight : 1;
+                    const lineGross = price * weightFactor * qty;
 
                     let odisp = parseFloat(odispEl?.value) || 0;
                     let odisa = parseFloat(odisaEl?.value) || 0;
@@ -446,11 +449,13 @@
                         const index  = item.id.split("-")[2];
                         const price  = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
                         const qty    = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
+                        const weight = parseFloat(document.getElementById(`weigh-${index}`)?.value) || 0;
                         const odisa  = parseFloat(document.getElementById(`odisa-${index}`)?.value) || 0;
                         const pphdEl = document.getElementById(`pphd-${index}`);
                         const pphd   = (!isImport && pphdEl && !pphdEl.disabled) ? (parseFloat(pphdEl.value) || 0) : 0;
 
-                        const lineNet = Math.max(0, (price * qty) - odisa);
+                        const weightFactor = !isImport && weight > 0 ? weight : 1;
+                        const lineNet = Math.max(0, (price * weightFactor * qty) - odisa);
                         const linePph = parseFloat((lineNet * (pphd / 100)).toFixed(2));
                         rawSubtotal += (lineNet + linePph);
                     });
@@ -515,6 +520,7 @@
                 const priceInput = document.getElementById(`price-${index}`);
                 const priceHidden = document.getElementById(`priceraw-${index}`);
                 const qtyInput = document.getElementById(`poqty-${index}`);
+                const weightInput = document.getElementById(`weigh-${index}`);
                 const pphdInput = document.getElementById(`pphd-${index}`);
                 const discType = document.getElementById(`odisc_type-${index}`);
                 const discDisplay = document.getElementById(`odisc_display-${index}`);
@@ -539,6 +545,10 @@
 
                 if (qtyInput) {
                     qtyInput.addEventListener("input", recalculateAllTotals);
+                }
+
+                if (weightInput) {
+                    weightInput.addEventListener("input", recalculateAllTotals);
                 }
 
                 if (pphdInput) {

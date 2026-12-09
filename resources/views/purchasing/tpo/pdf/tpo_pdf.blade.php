@@ -148,7 +148,13 @@
             @php $totalpph = 0; @endphp
             @foreach($tpohdr->tpodtl as $i => $d)
                 @php
-                    $jumlah = $d->netpr;
+                    $weightFactor = (float) ($d->berat ?? 0) > 0 ? (float) $d->berat : 1;
+                    $lineGross = (float) $d->price * $weightFactor * (float) $d->poqty;
+                    $diskonDetail = (float) ($d->odisa ?? 0);
+                    if ($diskonDetail <= 0 && (float) ($d->odisp ?? 0) > 0) {
+                        $diskonDetail = round($lineGross * ((float) $d->odisp / 100), 2);
+                    }
+                    $jumlah = round(max(0, $lineGross - $diskonDetail), 2);
                     $pph = round($jumlah * (($d->pphd ?? 0) / 100), 2);
                     $totalpph += $pph;
                 @endphp
@@ -164,7 +170,7 @@
                     </td>
                     <td class="center">{{ $d->berat ?? '-' }}</td>
                     <td class="right">{{ formatNumberOnly($d->price, $tpohdr->curco) }}</td>
-                    <td class="right">{{ formatNumberOnly($d->odisa ?? 0, $tpohdr->curco) }}</td>
+                    <td class="right">{{ formatNumberOnly($diskonDetail, $tpohdr->curco) }}</td>
                     <td class="right">{{ formatNumberOnly($jumlah, $tpohdr->curco) }}</td>
                 </tr>
             @endforeach

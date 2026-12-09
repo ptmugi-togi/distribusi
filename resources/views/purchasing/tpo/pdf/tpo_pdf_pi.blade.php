@@ -137,6 +137,15 @@
         </thead>
         <tbody>
             @foreach($tpohdr->tpodtl as $i => $d)
+                @php
+                    $weightFactor = (float) ($d->berat ?? 0) > 0 ? (float) $d->berat : 1;
+                    $lineGross = (float) $d->price * $weightFactor * (float) $d->poqty;
+                    $diskonDetail = (float) ($d->odisa ?? 0);
+                    if ($diskonDetail <= 0 && (float) ($d->odisp ?? 0) > 0) {
+                        $diskonDetail = round($lineGross * ((float) $d->odisp / 100), 2);
+                    }
+                    $jumlah = round(max(0, $lineGross - $diskonDetail), 2);
+                @endphp
                 <tr>
                     <td>
                         {{ $d->mpromas->prona ?? '-' }}
@@ -148,7 +157,7 @@
                     </td>
                     <td class="center">{{ $d->poqty }} {{ $d->mpromas->stdqu }}</td>
                     <td class="right">{{ formatNumberOnly($d->price, $tpohdr->curco) }}</td>
-                    <td class="right">{{ formatNumberOnly($d->netpr, $tpohdr->curco) }}</td>
+                    <td class="right">{{ formatNumberOnly($jumlah, $tpohdr->curco) }}</td>
                 </tr>
             @endforeach
         </tbody>
