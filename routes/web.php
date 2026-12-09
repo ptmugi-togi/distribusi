@@ -210,6 +210,7 @@ Route::put('/blawb/{id}', [BlawbController::class,'update'])->middleware('auth')
 Route::delete('/blawb/{id}/delete', [BlawbController::class,'destroy'])->middleware('auth')->name('blawb.delete');
 
 Route::get('/invoice', [InvoiceController::class,'index'])->middleware('auth')->name('invoice.index');
+Route::get('/invoice/datatable', [InvoiceController::class,'datatable'])->middleware('auth')->name('invoice.datatable');
 Route::get('/invoice/create', [InvoiceController::class,'create'])->middleware('auth')->name('invoice.create');
 Route::get('/get-rinum-by-supplier/{supno}', [InvoiceController::class, 'getRinumBySupplier']);
 Route::get('/get-po-by-supplier/{supno}', [InvoiceController::class, 'getPoBySupplier']);

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 use App\Models\Mvendor;
 use App\Models\InvoiceHdr;
@@ -19,8 +20,73 @@ class InvoiceController extends Controller
      */
     public function index()
     {
-        $invoice = InvoiceHdr::with(['vendor', 'currency', 'branches', 'formcode'])->get();
-        return view('purchasing.invoice.invoice_index', compact('invoice'));
+        return view('purchasing.invoice.invoice_index');
+    }
+
+    public function datatable(Request $request)
+    {
+        $baseQuery = DB::table('tsupih_tbl as i')
+            ->leftJoin('mvendor_tbl as v', 'i.supno', '=', 'v.supno');
+
+        $recordsTotal = DB::table('tsupih_tbl')->count();
+        $query = (clone $baseQuery)->select([
+            'i.invno',
+            'i.invdt',
+            'i.duedt',
+            'i.rinum',
+            'i.created_at',
+            'v.supna as supplier_name',
+        ]);
+
+        $search = trim((string) $request->input('search.value', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('i.invno', 'like', "%{$search}%")
+                    ->orWhere('v.supna', 'like', "%{$search}%")
+                    ->orWhere('i.rinum', 'like', "%{$search}%");
+            });
+        }
+
+        $recordsFiltered = (clone $query)->count('i.invno');
+
+        $orderColumns = [
+            0 => 'v.supna',
+            1 => 'i.invno',
+            2 => 'i.invdt',
+            3 => 'i.duedt',
+            4 => 'i.rinum',
+            6 => 'i.created_at',
+        ];
+        $orderIndex = (int) $request->input('order.0.column', 6);
+        $orderBy = $orderColumns[$orderIndex] ?? 'i.created_at';
+        $direction = $request->input('order.0.dir') === 'asc' ? 'asc' : 'desc';
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 10);
+        $length = $length === -1 ? 100 : max(1, min($length, 100));
+
+        $rows = $query->orderBy($orderBy, $direction)
+            ->skip($start)
+            ->take($length)
+            ->get();
+
+        $data = $rows->map(function ($row) {
+            return [
+                'supplier_name' => $row->supplier_name ?? '-',
+                'invno' => $row->invno,
+                'invdt' => $row->invdt ? Carbon::parse($row->invdt)->format('d/m/Y') : '-',
+                'duedt' => $row->duedt ? Carbon::parse($row->duedt)->format('d/m/Y') : '-',
+                'rinum' => $row->rinum ? 'RI ' . $row->rinum : '-',
+                'action' => view('purchasing.invoice.invoice_action', ['invno' => $row->invno])->render(),
+                'created_at' => $row->created_at ? Carbon::parse($row->created_at)->format('d/m/Y H:i:s') : '-',
+            ];
+        });
+
+        return response()->json([
+            'draw' => (int) $request->input('draw', 0),
+            'recordsTotal' => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data' => $data,
+        ]);
     }
 
     public function getRinumBySupplier($supno)
@@ -89,7 +155,6 @@ class InvoiceController extends Controller
         $defaultPpn = DB::table('mtaxes')
             ->where('braco', $userBraco)
             ->value('taxes') ?? 0;
-        $invoice = InvoiceHdr::with(['currency', 'branches', 'formcode'])->get();
         $vendors = Mvendor::select('supno','supna', 'vgrp', 'topay')->orderBy('supno')->get();
         $po = DB::table('pohdr_tbl')->select('pono','supno')->where('supno', '!=', '')->orderBy('pono')->get();
         $hsnList = DB::table('mhsno_tbl')
@@ -98,7 +163,7 @@ class InvoiceController extends Controller
             ->get();
 
         $crates = DB::table('mcurco_tbl')->pluck('crate', 'curco');
-        return view('purchasing.invoice.invoice_create', compact('userBraco', 'defaultPpn', 'invoice', 'vendors', 'po', 'hsnList', 'crates'));
+        return view('purchasing.invoice.invoice_create', compact('userBraco', 'defaultPpn', 'vendors', 'po', 'hsnList', 'crates'));
     }
 
     /**

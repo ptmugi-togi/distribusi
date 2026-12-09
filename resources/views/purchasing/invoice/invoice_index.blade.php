@@ -27,7 +27,7 @@
                     <a id="tambahInvoice" href="{{ route('invoice.create') }}" type="button" class="btn btn-success"> Tambah</a>
                 </div>
 
-                <table id="myTable" class="table table-striped nowrap" style="width:100%">
+                    <table id="invoiceDataTable" class="table table-striped nowrap" style="width:100%">
                   <thead>
                     <tr>
                         <th class="text-center">Supplier</th>
@@ -39,41 +39,7 @@
                         <th class="text-center">Created At</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    @foreach ($invoice as $i)
-                    <tr>
-                        <td>{{ $i->vendor->supna ?? '-' }}</td>
-                        <td class="text-center" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $i->invno }}">
-                            {{ $i->invno }}
-                        </td>
-                        <td class="text-center" data-order="{{ \Carbon\Carbon::parse($i->invdt)->format('Y-m-d') }}">
-                            {{ \Carbon\Carbon::parse($i->invdt)->format('d/m/Y') }}
-                        </td>
-                        <td class="text-center" data-order="{{ \Carbon\Carbon::parse($i->duedt)->format('Y-m-d') }}">
-                            {{ \Carbon\Carbon::parse($i->duedt)->format('d/m/Y') }}
-                        </td>
-                        @if ($i->rinum == null)
-                          <td class="text-center">-</td>
-                        @else
-                          <td class="text-center">RI {{ $i->rinum }}</td>
-                        @endif
-                        <td class="text-center">
-                            <a href="/invoice/{{ $i->invno }}/detail" class="badge bg-primary" data-tooltip="true" data-bs-placement="top" title="Detail"><i class="bi bi-info-circle"></i></a>
-                            <a href="/invoice/{{ $i->invno }}/edit" class="badge bg-warning" data-tooltip="true" data-bs-placement="top" title="Edit"><i class="bi bi-pencil"></i></a>
-                            <form id="delete-inv-{{ $i->invno }}" action="{{ url('/invoice/'.$i->invno.'/delete') }}" method="POST" style="display:inline;">
-                              @csrf
-                              @method('DELETE')
-                              <a class="badge bg-danger btn-delete-inv" data-invno="{{ $i->invno }}" data-tooltip="true" data-bs-placement="top" title="Delete" style="cursor: pointer;">
-                                    <i class="bi bi-trash"></i>
-                              </a>
-                            </form>
-                        </td>
-                        <td class="text-center" data-order="{{ \Carbon\Carbon::parse($i->created_at)->format('Y-m-d H:i:s') }}">
-                            {{ \Carbon\Carbon::parse($i->created_at)->format('d/m/Y H:i:s') }}
-                        </td>
-                    </tr>
-                    @endforeach
-                  </tbody>
+                  <tbody></tbody>
                 </table>
               </div>
             </div>
@@ -85,19 +51,28 @@
 @push('scripts')
     <script>
       $(function () {
-        var table = $('#myTable').DataTable({
-          destroy: true,
+        var table = $('#invoiceDataTable').DataTable({
+          processing: true,
+          serverSide: true,
+          ajax: '{{ route("invoice.datatable") }}',
           order: [[6, 'desc']],
           stateSave: false,
           responsive: true,
-          columnDefs: [
-            { targets: [6], visible: false }
-          ]
+          columns: [
+            { data: 'supplier_name', name: 'v.supna', render: $.fn.dataTable.render.text() },
+            { data: 'invno', name: 'i.invno', className: 'text-center', render: $.fn.dataTable.render.text() },
+            { data: 'invdt', name: 'i.invdt', className: 'text-center', searchable: false, render: $.fn.dataTable.render.text() },
+            { data: 'duedt', name: 'i.duedt', className: 'text-center', searchable: false, render: $.fn.dataTable.render.text() },
+            { data: 'rinum', name: 'i.rinum', className: 'text-center', render: $.fn.dataTable.render.text() },
+            { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' },
+            { data: 'created_at', name: 'i.created_at', className: 'text-center', searchable: false, render: $.fn.dataTable.render.text() }
+          ],
+          columnDefs: [{ targets: [6], visible: false, searchable: false }]
         });
 
         function initTooltip() {
           document.querySelectorAll('[data-tooltip="true"]').forEach(function (el) {
-            new bootstrap.Tooltip(el, {
+            bootstrap.Tooltip.getOrCreateInstance(el, {
               container: 'body',
               boundary: 'window',
               placement: 'top'
@@ -121,7 +96,7 @@
               e.preventDefault();
 
               const invno = $(this).data('invno');
-              const form = document.getElementById(`delete-inv-${invno}`);
+              const form = this.closest('form');
 
               Swal.fire({
                   title: 'Hapus Invoice?',
@@ -143,7 +118,7 @@
                           showConfirmButton: false,
                           didOpen: () => {
                               Swal.showLoading();
-                              form.submit(); // kirim form DELETE
+                              HTMLFormElement.prototype.submit.call(form);
                           }
                       });
                   }
