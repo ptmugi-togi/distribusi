@@ -125,10 +125,11 @@
                         <label for="role" class="form-label">Role</label>
                         <select id="role" name="role" required class="form-select text-uppercase select2-modal" tabindex="5">
                             <option value="" disabled selected>Silahkan pilih role</option>
+                            <option value="F&A">F&A</option>
                             <option value="IT">IT</option>
                             <option value="LOGISTIK">LOGISTIK</option>
-                            <option value="F&A">F&A</option>
                             <option value="MARKETING">MARKETING</option>
+                            <option value="PURCHASING">PURCHASING</option>
                         </select>
                     </div>
                     <div class="col-12">
