@@ -31,7 +31,7 @@ class ReportOutstandingPOController extends Controller
             $bdate_e = $date->copy()->endOfMonth()->format('Y-m-d');
         }
 
-        return view('purchasing.reports.outstanding_po.outstanding_po_create', compact('braco', 'supplier', 'bdate_s', 'bdate_e'));
+        return view('purchasing.reports.list_po.list_po_create', compact('braco', 'supplier', 'bdate_s', 'bdate_e'));
     }
 
     private function queryOutstandingPO(Request $req)
@@ -41,19 +41,26 @@ class ReportOutstandingPOController extends Controller
             ->leftJoin('mpromas as p', 'd.opron', '=', 'p.opron')
             ->leftJoin('mvendor_tbl as v', 'h.supno', '=', 'v.supno')
             ->select(
+                'h.braco',
+                'h.formc',
                 'h.pono',
+                'h.topay',
                 'h.podat',
                 'h.supno',
                 'v.supna',
                 'h.curco',
                 'h.potype',
+                'd.porli',
                 'd.opron',
                 'p.prona',
                 'd.poqty',
                 'd.rcqty',
                 'd.stdqu',
+                'd.berat',
                 'd.price',
                 'd.netpr',
+                'd.odisa',
+                'd.noted',
                 'd.edeld'
             )
             ->whereBetween('h.podat', [$req->bdate_s, $req->bdate_e]);
@@ -86,36 +93,21 @@ class ReportOutstandingPOController extends Controller
         } elseif ($req->sort_by == 'supplier') {
             $query->orderBy('v.supna', 'ASC')->orderBy('h.pono', 'ASC');
         } else {
-            $query->orderBy('h.pono', 'ASC')->orderBy('p.prona', 'ASC');
+            $query->orderBy('h.pono', 'ASC');
         }
 
-        return $query->get()->groupBy('pono');
+        return $query->get()
+            ->groupBy('pono')
+            ->map(function ($rows) {
+                return $rows->sortBy(function ($row) {
+                    return is_numeric($row->porli) ? (float) $row->porli : PHP_FLOAT_MAX;
+                })->values();
+            });
     }
 
     public function previewOutstandingPO(Request $req)
     {
-        $items = $this->queryOutstandingPO($req);
-
-        $branch = Mbranch::where('braco', Auth::user()->cabang)->first();
-        $brana = $branch->brana ?? Auth::user()->cabang;
-
-        $selectedSupplier = null;
-        if ($req->filled('supno')) {
-            $vendor = Mvendor::where('supno', $req->supno)->first();
-            if ($vendor) {
-                $selectedSupplier = $vendor->supno . ' - ' . $vendor->supna;
-            }
-        }
-
-        $html = view('purchasing.reports.outstanding_po.outstanding_po_preview', [
-            'items'            => $items,
-            'start'            => $req->bdate_s,
-            'end'              => $req->bdate_e,
-            'po_status'        => $req->po_status ?? 'Outstanding',
-            'sort_by'          => $req->sort_by ?? 'pono',
-            'selectedSupplier' => $selectedSupplier,
-            'brana'            => $brana
-        ])->render();
+        $html = view('purchasing.reports.list_po.list_po_preview', $this->previewData($req))->render();
 
         $mpdf = new \Mpdf\Mpdf([
             'format'        => 'A4-L',
@@ -126,6 +118,36 @@ class ReportOutstandingPOController extends Controller
         ]);
 
         $mpdf->WriteHTML($html);
-        $mpdf->Output('Outstanding_PO_Report.pdf', 'I');
+        $mpdf->Output('List_PO_Report.pdf', 'I');
+    }
+
+    public function exportExcel(Request $req)
+    {
+        $html = view('purchasing.reports.list_po.list_po_excel', [
+            'items' => $this->queryOutstandingPO($req),
+        ])->render();
+        $filename = 'List_PO_' . now()->format('Ymd_His') . '.xls';
+
+        return response("\xEF\xBB\xBF" . $html, 200, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function previewData(Request $req): array
+    {
+        $branch = Mbranch::where('braco', Auth::user()->cabang)->first();
+        $vendor = $req->filled('supno') ? Mvendor::where('supno', $req->supno)->first() : null;
+
+        return [
+            'items' => $this->queryOutstandingPO($req),
+            'start' => $req->bdate_s,
+            'end' => $req->bdate_e,
+            'po_status' => $req->po_status ?? 'Outstanding',
+            'sort_by' => $req->sort_by ?? 'pono',
+            'selectedSupplier' => $vendor ? $vendor->supno . ' - ' . $vendor->supna : null,
+            'brana' => $branch->brana ?? Auth::user()->cabang,
+        ];
     }
 }

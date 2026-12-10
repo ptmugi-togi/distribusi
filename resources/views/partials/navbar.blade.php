@@ -391,8 +391,8 @@
               </a>
               <ul id="subPurchasing-nav" class="nav-content collapse" data-bs-parent="#purchasing-nav">
                 <li>
-                  <a href="{{ route('outstandingpo.create') }}">
-                  <i class="bi bi-circle"></i><span>Outstanding PO</span>
+                  <a href="{{ route('listpo.create') }}">
+                  <i class="bi bi-circle"></i><span>List PO</span>
                   </a>
                 </li>
               </ul>

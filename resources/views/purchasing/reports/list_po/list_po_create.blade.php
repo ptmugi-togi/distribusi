@@ -8,11 +8,11 @@
 <main id="main" class="main">
     <div class="d-flex justify-content-between align-items-center">
         <div class="pagetitle">
-        <h1>Print Outstanding PO</h1>
+        <h1>List PO</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                <li class="breadcrumb-item active">Print Outstanding PO</li>
+                <li class="breadcrumb-item active">List PO</li>
             </ol>
         </nav>
         </div>
@@ -73,8 +73,9 @@
                 </div>
             </div>
 
-            <div class="mt-3 d-flex justify-content-end">
-                <button type="button" id="printPaymentList" class="btn btn-primary">Print Data</button>
+            <div class="mt-3 d-flex justify-content-between">
+                <button type="button" id="exportPOListExcel" class="btn btn-success">Export Excel</button>
+                <button type="button" id="printPOList" class="btn btn-primary">Print PDF</button>
             </div>
         </form>
     </section>
@@ -82,8 +83,7 @@
 
     @push('scripts')
         <script>
-            document.getElementById('printPaymentList').addEventListener('click', function () {
-                // ambil elemen input
+            function openPOListReport(route) {
                 const bdate_s = document.getElementById('bdate_s').value.trim();
                 const bdate_e = document.getElementById('bdate_e').value.trim();
                 const po_status = document.getElementById('po_status').value;
@@ -91,7 +91,6 @@
                 const po_formc = document.getElementById('po_formc').value;
                 const sort_by = document.getElementById('sort_by').value;
 
-                // cek field
                 if (!bdate_s) {
                     Swal.fire({
                         icon: 'warning',
@@ -113,7 +112,6 @@
                     return;
                 }
 
-                // jika lolos validasi, buat URL dan buka window
                 let params = new URLSearchParams({
                     bdate_s: bdate_s,
                     bdate_e: bdate_e,
@@ -123,7 +121,15 @@
                     sort_by: sort_by
                 });
 
-                window.open("{{ route('outstandingpo.preview') }}?" + params.toString(), "_blank");
+                window.open(route + "?" + params.toString(), "_blank");
+            }
+
+            document.getElementById('printPOList').addEventListener('click', function () {
+                openPOListReport("{{ route('listpo.preview') }}");
+            });
+
+            document.getElementById('exportPOListExcel').addEventListener('click', function () {
+                openPOListReport("{{ route('listpo.excel') }}");
             });
         </script>
 @endpush

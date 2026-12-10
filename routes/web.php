@@ -510,8 +510,9 @@ Route::post('/mc-invoice-release/store', [McInvoiceReleaseController::class,'sto
 Route::get('/mc-invoice-release/preview/{id}', [McInvoiceReleaseController::class, 'preview'])->middleware('auth')->name('mc_invoice_release.preview');
 Route::get('/mc-invoice-release/print/{id}', [McInvoiceReleaseController::class, 'print'])->middleware('auth')->name('mc_invoice_release.print');
 
-Route::get('/outstanding-po', [ReportOutstandingPOController::class, 'create'])->middleware('auth')->name('outstandingpo.create');
-Route::get('/outstanding-po/preview', [ReportOutstandingPOController::class, 'previewOutstandingPO'])->middleware('auth')->name('outstandingpo.preview');
+Route::get('/list-po', [ReportOutstandingPOController::class, 'create'])->middleware('auth')->name('listpo.create');
+Route::get('/list-po/export-excel', [ReportOutstandingPOController::class, 'exportExcel'])->middleware('auth')->name('listpo.excel');
+Route::get('/list-po/preview', [ReportOutstandingPOController::class, 'previewOutstandingPO'])->middleware('auth')->name('listpo.preview');
 
 Route::get('/national-stock-position', [NationalStockPositionController::class, 'create'])->middleware('auth')->name('nsp.create');
 Route::get('/national-stock-position/preview', [NationalStockPositionController::class, 'preview'])->middleware('auth')->name('nsp.preview');

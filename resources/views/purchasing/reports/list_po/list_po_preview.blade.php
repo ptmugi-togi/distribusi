@@ -2,7 +2,7 @@
 <html>
     <head>
         <meta charset="utf-8">
-        <title>PURCHASE ORDER LIST</title>
+        <title>LIST PO</title>
         <style>
             body {
                 font-family: sans-serif;
@@ -58,7 +58,7 @@
                     PT. MUGI, {{ strtoupper($brana) }}
                 </td>
                 <td width="30%" class="center bold">
-                    PURCHASE ORDER LIST<br>
+                    LIST PO<br>
                     -----------------------------------<br>
                     DATE : {{ date('d-m-Y', strtotime($start)) }} S/D {{ date('d-m-Y', strtotime($end)) }}
                 </td>
