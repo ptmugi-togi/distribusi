@@ -96,12 +96,35 @@
 
                     <div class="col-md-6 mt-3">
                         <label for="delco" class="form-label">Dikirim ke</label>
-                        <select class="select2 form-control" name="delco" id="delco" style="width: 100%;">
+                        <select class="select2 form-control" name="delco" id="delco" style="width: 100%;" required>
                             <option value="" {{ old('delco', $tpohdr->delco) ? '' : 'selected' }} disabled>Silahkan pilih Kode Penerima</option>
-                            <option value="PST" {{ old('delco', $tpohdr->delco) == 'PST' ? 'selected' : '' }}>PST (Pusat)</option>
-                            <option value="CKG" {{ old('delco', $tpohdr->delco) == 'CKG' ? 'selected' : '' }}>CKG (Cakung)</option>
-                            <option value="D3" {{ old('delco', $tpohdr->delco) == 'D3' ? 'selected' : '' }}>D3 (Duren 3)</option>
+                            @foreach($deliveryBranches as $branch)
+                                <option value="{{ $branch->braco }}" data-contact="{{ $branch->contactp }}" data-name="{{ $branch->conam }}" data-address="{{ $branch->address }}" data-phone="{{ $branch->phone }}" data-fax="{{ $branch->faxno }}" {{ old('delco', $tpohdr->delco) == $branch->braco ? 'selected' : '' }}>
+                                    {{ $branch->braco }} - {{ $branch->brana }}
+                                </option>
+                            @endforeach
                         </select>
+                        @error('delco')<small class="text-danger">{{ $message }}</small>@enderror
+                    </div>
+                    <div class="col-md-6 mt-3">
+                        <label for="dconp" class="form-label">Contact Person</label>
+                        <input type="text" class="form-control" id="dconp" name="dconp" value="{{ old('dconp', $selectedDeliveryBranch->contactp ?? $tpohdr->dconp ?? '') }}" readonly style="background-color: #e9ecef;">
+                    </div>
+                    <div class="col-md-6 mt-3">
+                        <label for="delnm" class="form-label">Delivery Name</label>
+                        <input type="text" class="form-control" id="delnm" name="delnm" value="{{ old('delnm', $selectedDeliveryBranch->conam ?? $tpohdr->delnm ?? '') }}" readonly style="background-color: #e9ecef;">
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label for="dtoa" class="form-label">Delivery Address</label>
+                        <textarea class="form-control" id="dtoa" name="dtoa" rows="2" readonly style="background-color: #e9ecef;">{{ old('dtoa', $selectedDeliveryBranch->address ?? $tpohdr->dtoa ?? '') }}</textarea>
+                    </div>
+                    <div class="col-md-6 mt-3">
+                        <label for="dphone" class="form-label">Phone</label>
+                        <input type="text" class="form-control" id="dphone" name="dphone" value="{{ old('dphone', $selectedDeliveryBranch->phone ?? $tpohdr->dphone ?? '') }}" readonly style="background-color: #e9ecef;">
+                    </div>
+                    <div class="col-md-6 mt-3">
+                        <label for="dfax" class="form-label">Fax</label>
+                        <input type="text" class="form-control" id="dfax" name="dfax" value="{{ old('dfax', $selectedDeliveryBranch->faxno ?? $tpohdr->dfax ?? '') }}" readonly style="background-color: #e9ecef;">
                     </div>
                     <input type="hidden" name="braco" id="braco" value="{{ old('braco', $tpohdr->braco) }}">
                 </div>
@@ -306,10 +329,17 @@
                     formc.value = map[this.value] || '';
                 });
 
-                const braco = document.getElementById('braco');
-                $('#delco').on('change', function () {
-                    braco.value = this.value;
-                });
+                function fillDeliveryDetails() {
+                    const option = $('#delco option:selected');
+                    $('#dconp').val(option.data('contact') || '');
+                    $('#delnm').val(option.data('name') || '');
+                    $('#dtoa').val(option.data('address') || '');
+                    $('#dphone').val(option.data('phone') || '');
+                    $('#dfax').val(option.data('fax') || '');
+                }
+
+                $('#delco').on('change', fillDeliveryDetails);
+                fillDeliveryDetails();
             });
         </script>
 

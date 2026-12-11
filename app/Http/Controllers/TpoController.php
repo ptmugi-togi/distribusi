@@ -59,17 +59,24 @@ class TpoController extends Controller
             1 => 'pohdr_tbl.potype',
             2 => 'mvendor_tbl.supna',
             3 => 'pohdr_tbl.podat',
-            6 => 'pohdr_tbl.created_at',
+            5 => 'pohdr_tbl.created_at',
         ];
-
-        $orderColIndex = (int) $request->input('order.0.column', 6);
-        $orderDir      = $request->input('order.0.dir', 'desc') === 'asc' ? 'asc' : 'desc';
-        $orderBy       = $columns[$orderColIndex] ?? 'pohdr_tbl.created_at';
 
         $start  = (int) $request->input('start', 0);
         $length = (int) $request->input('length', 10);
 
-        $rows = $query->orderBy($orderBy, $orderDir)
+        $orders = $request->input('order', []);
+        if (empty($orders)) {
+            $orders = [['column' => 3, 'dir' => 'desc'], ['column' => 0, 'dir' => 'desc']];
+        }
+        foreach ($orders as $order) {
+            $column = $columns[(int) ($order['column'] ?? -1)] ?? null;
+            if ($column) {
+                $query->orderBy($column, ($order['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc');
+            }
+        }
+
+        $rows = $query->orderBy('pohdr_tbl.podat', 'desc')->orderBy('pohdr_tbl.pono', 'desc')
             ->skip($start)
             ->take($length)
             ->get();
@@ -137,6 +144,9 @@ class TpoController extends Controller
         $vendors = Mvendor::select('supno','supna')->orderBy('supno')->get();
         $products = Mpromas::select('opron','prona','stdqu')->orderBy('opron')->get();
         $currencies = Mcurco::select('curco')->get();
+        $deliveryBranches = DB::table('mbranches')->whereIn('braco', ['PST', 'CKG', 'JK1', 'JK2'])
+            ->select('braco', 'brana', 'contactp', 'conam', 'address', 'phone', 'faxno')->orderBy('braco')->get();
+        $selectedDeliveryBranch = $deliveryBranches->firstWhere('braco', old('delco'));
 
         $priod = null;
         $minDate = null;
@@ -154,7 +164,7 @@ class TpoController extends Controller
             $minDate = "$year-$month-01";
         }
 
-        return view('purchasing.tpo.tpo_create', compact('vendors', 'products', 'currencies', 'minDate'));
+        return view('purchasing.tpo.tpo_create', compact('vendors', 'products', 'currencies', 'minDate', 'deliveryBranches', 'selectedDeliveryBranch'));
     }
 
     /**
@@ -171,6 +181,7 @@ class TpoController extends Controller
             'formc' => 'required|in:PO,PI,PN',
             'stamp' => 'nullable|numeric',
             'podat' => 'required|date|after_or_equal:today',
+            'delco' => 'required|in:PST,CKG,JK1,JK2|exists:mbranches,braco',
         ], [
             'pono.required' => 'Nomor PO harus diisi',
             'pono.unique'   => 'Nomor PO sudah ada',
@@ -267,6 +278,14 @@ class TpoController extends Controller
             'freight_cost',
         ]);
 
+        $deliveryBranch = DB::table('mbranches')->where('braco', $request->delco)
+            ->whereIn('braco', ['PST', 'CKG', 'JK1', 'JK2'])->first();
+        $HeaderData['dconp'] = $deliveryBranch->contactp ?? null;
+        $HeaderData['delnm'] = $deliveryBranch->conam ?? null;
+        $HeaderData['dtoa'] = $deliveryBranch->address ?? null;
+        $HeaderData['dphone'] = $deliveryBranch->phone ?? null;
+        $HeaderData['dfax'] = $deliveryBranch->faxno ?? null;
+
         $HeaderData['gramt'] = $gramt;
         $HeaderData['diper'] = $diper;
         $HeaderData['diamt'] = $diamt;
@@ -318,8 +337,11 @@ class TpoController extends Controller
         $tpohdr = Tpohdr::with('tpodtl.mpromas')->findOrFail($id);
         $vendors = Mvendor::select('supno', 'supna', 'topay')->orderBy('supno')->get();
         $products = Mpromas::select('opron', 'prona', 'stdqu')->orderBy('opron')->get();
+        $deliveryBranches = DB::table('mbranches')->whereIn('braco', ['PST', 'CKG', 'JK1', 'JK2'])
+            ->select('braco', 'brana', 'contactp', 'conam', 'address', 'phone', 'faxno')->orderBy('braco')->get();
+        $selectedDeliveryBranch = $deliveryBranches->firstWhere('braco', old('delco', $tpohdr->delco));
 
-        return view('purchasing.tpo.tpo_edit', compact('tpohdr', 'vendors', 'products'));
+        return view('purchasing.tpo.tpo_edit', compact('tpohdr', 'vendors', 'products', 'deliveryBranches', 'selectedDeliveryBranch'));
     }
 
     /**
@@ -331,11 +353,14 @@ class TpoController extends Controller
             'formc' => 'required|in:PO,PI,PN',
             'stamp' => 'nullable|numeric',
             'podat' => 'required|date',
+            'delco' => 'required|in:PST,CKG,JK1,JK2|exists:mbranches,braco',
         ]);
 
         DB::transaction(function () use ($request, $id, &$tpohdr) {
             $tpohdr = Tpohdr::findOrFail($id);
             $isImport = ($request->potype === 'Import');
+            $deliveryBranch = DB::table('mbranches')->where('braco', $request->delco)
+                ->whereIn('braco', ['PST', 'CKG', 'JK1', 'JK2'])->first();
 
             $rawSubtotal = 0;
             $processedDetails = [];
@@ -428,6 +453,12 @@ class TpoController extends Controller
                 'currency_rate',
                 'freight_cost',
             ]));
+
+            $tpohdr->dconp = $deliveryBranch->contactp ?? null;
+            $tpohdr->delnm = $deliveryBranch->conam ?? null;
+            $tpohdr->dtoa = $deliveryBranch->address ?? null;
+            $tpohdr->dphone = $deliveryBranch->phone ?? null;
+            $tpohdr->dfax = $deliveryBranch->faxno ?? null;
 
             if (empty($tpohdr->curco)) {
                 $tpohdr->curco = 'IDR';

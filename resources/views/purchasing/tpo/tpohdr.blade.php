@@ -34,7 +34,6 @@
                       <th class="text-center">Tipe PO</th>
                       <th class="text-center">Nama Supplier</th>
                       <th class="text-center">Tanggal PO</th>
-                      <th class="text-center">PO PDF</th>
                       <th class="text-center">Action</th>
                       <th class="text-center">Created At</th>
                     </tr>
@@ -64,30 +63,22 @@
           responsive: true,
           stateSave: false,
           ajax: "{{ route('tpo.datatable') }}",
-          order: [[6, 'desc']], // sorting default berdasarkan created_at
+          order: [[3, 'desc'], [0, 'desc']], // tanggal PO terbaru, lalu nomor PO terbesar
           columns: [
             { data: 'pono'},
             { data: 'potype', className: 'text-center' },
             { data: 'vendor_name' },
             { data: 'podat', className: 'text-center' },
             {
-              data: 'print_url',
-              orderable: false,
-              searchable: false,
-              className: 'text-center',
-              render: function (url) {
-                if (!url) return '';
-                return `<a href="${url}" class="badge bg-success" target="_blank">
-                          <i class="bi bi-file-earmark-arrow-down"></i> Print
-                        </a>`;
-              }
-            },
-            {
               data: 'pono',
               orderable: false,
               searchable: false,
               className: 'text-center',
               render: function (pono, type, row) {
+                let printBtn = '';
+                if (row.print_url) {
+                  printBtn = `<a href="${row.print_url}" class="badge bg-success" target="_blank" data-tooltip="true" data-bs-placement="top" title="Print"><i class="bi bi-file-earmark-arrow-down"></i></a> `;
+                }
                 let deleteBtn = '';
                 if (row.can_delete) {
                   deleteBtn = `
@@ -97,6 +88,7 @@
                 }
 
                 return `
+                  ${printBtn}
                   <a href="/tpo/${pono}/detail" class="badge bg-primary" data-tooltip="true" data-bs-placement="top" title="Detail"><i class="bi bi-info-circle"></i></a>
                   <a href="/tpo/${pono}/edit" class="badge bg-warning" data-tooltip="true" data-bs-placement="top" title="Edit"><i class="bi bi-pencil"></i></a>
                   ${deleteBtn}
@@ -106,7 +98,13 @@
             { data: 'created_at', name: 'tpohdr.created_at', visible: false }
           ],
           drawCallback: function () {
-            $('[data-tooltip="true"]').tooltip();
+            document.querySelectorAll('[data-tooltip="true"]').forEach(function (element) {
+              bootstrap.Tooltip.getOrCreateInstance(element, {
+                container: 'body',
+                boundary: 'window',
+                placement: 'top'
+              });
+            });
           }
         });
       });
