@@ -31,7 +31,8 @@
             @foreach($items as $rows)
                 @foreach($rows as $item)
                     @php
-                        $totalGross = (float) $item->price * (float) $item->poqty;
+                        $berat = (float) $item->berat;
+                        $totalGross = (float) $item->price * ($berat != 0 ? $berat : 1) * (float) $item->poqty;
                         $total = $totalGross - (float) $item->odisa;
                     @endphp
                     <tr>
