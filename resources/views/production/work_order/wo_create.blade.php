@@ -34,6 +34,12 @@
             </div>
 
             <div class="col-md-6 mt-3">
+                <label for="wonum" class="form-label">Work Order No.</label><span class="text-danger"> *</span>
+                <input type="text" class="form-control text-uppercase" name="wonum" id="wonum" value="{{ old('wonum') }}" required maxlength="20" autocomplete="off">
+                @error('wonum')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-md-6 mt-3">
                 <label for="reqbr" class="form-label">Request By Branch</label><span class="text-danger"> *</span>
                 <select name="reqbr" id="reqbr" class="form-control select2" required>
                     <option value="" disabled {{ old('reqbr') ? '' : 'selected' }}>Silahkan Pilih Branch</option>
@@ -154,7 +160,6 @@
             if ($select.hasClass('select2-hidden-accessible')) {
                 $select.select2('destroy');
             }
-            $select.empty();
             window.loadMasterProduct($select);
         };
 
@@ -167,6 +172,15 @@
         $(document).ready(function() {
             setTimeout(function() {
                 window.refreshAllOpron();
+                $('select.opron-ra').each(function() {
+                    const $select = $(this);
+                    const $option = $select.find(':selected');
+                    const stdqu = $option.data('stdqu') || '';
+                    const $item = $select.closest('.accordion-item');
+                    $item.find('.unit-label-ra').text(stdqu);
+                    $item.find('.stdqu-ra').val(stdqu);
+                    setAccordionTitle($item);
+                });
             }, 200);
         });
 

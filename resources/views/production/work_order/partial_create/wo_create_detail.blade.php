@@ -2,6 +2,7 @@
   <h4 class="my-2">WO Detail</h4>
   <div class="accordion" id="accordionRA">
     @foreach (old('opron', [null]) as $i => $oldOpron)
+      @php($oldProduct = $oldOpron ? $oldProducts->get($oldOpron) : null)
       <div class="accordion-item" id="accordion-ra-item-{{ $i }}">
         <h2 class="accordion-header d-flex justify-content-between align-items-center" id="heading-ra-{{ $i }}">
           <button class="accordion-button {{ $i > 0 ? 'collapsed' : '' }}" type="button"
@@ -24,6 +25,11 @@
                     <label class="form-label">Barang</label><span class="text-danger"> *</span>
                     <select class="select2 form-control opron-ra" name="opron[]" id="opron-ra-{{ $i }}" required>
                     <option value="" disabled {{ old('opron.'.$i) ? '' : 'selected' }}>Pilih Barang</option>
+                    @if($oldOpron)
+                      <option value="{{ $oldOpron }}" data-stdqu="{{ $oldProduct->stdqu ?? old('stdqu.'.$i) }}" selected>
+                        {{ $oldOpron }}{{ $oldProduct ? ' - '.$oldProduct->prona : '' }}
+                      </option>
+                    @endif
                     </select>
                 </div>
 
@@ -32,9 +38,9 @@
                     <div class="input-group">
                         <input type="number" class="form-control outqt-ra" id="outqt-ra-{{ $i }}" name="outqt[]" value="{{ old('outqt.'.$i) }}" min="1" required
                         oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-                        <span class="input-group-text unit-label-ra"></span>
+                        <span class="input-group-text unit-label-ra">{{ old('stdqu.'.$i) }}</span>
                     </div>
-                    <input type="text" class="stdqu-ra" name="stdqu[]" id="stdqu-ra-{{ $i }}" hidden>
+                    <input type="text" class="stdqu-ra" name="stdqu[]" id="stdqu-ra-{{ $i }}" value="{{ old('stdqu.'.$i, $oldProduct->stdqu ?? '') }}" hidden>
                 </div>
 
                 <div class="col-md-12 mt-3">

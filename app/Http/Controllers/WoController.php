@@ -17,12 +17,6 @@ class WoController extends Controller
      */
     public function index()
     {
-        $userBraco = Auth::user()->cabang;
-
-        $wohdr = WoHdr::with(['mbranch', 'mformcode', 'wodtls'])
-                    ->where('braco', $userBraco)
-                    ->get();
-
         $latestPeriod = DB::table('tperiode')
             ->where('braco', Auth::user()->cabang)
             ->orderByDesc('periode')
@@ -30,7 +24,68 @@ class WoController extends Controller
 
         $periodClosed = $latestPeriod && $latestPeriod->status === 'C';
 
-        return view('production.work_order.wo_index', compact('wohdr', 'periodClosed'));
+        return view('production.work_order.wo_index', compact('periodClosed'));
+    }
+
+    public function datatable(Request $request)
+    {
+        $baseQuery = DB::table('tworkh as w')->where('w.braco', Auth::user()->cabang);
+        $recordsTotal = (clone $baseQuery)->count();
+
+        $query = (clone $baseQuery)->select([
+            'w.woid', 'w.braco', 'w.formc', 'w.wonum', 'w.wodat', 'w.reffc', 'w.refno',
+            'w.reqby', 'w.sorfc', 'w.sorno', 'w.cusna', 'w.created_at',
+        ]);
+
+        $search = trim((string) $request->input('search.value', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('w.wonum', 'like', "%{$search}%")
+                    ->orWhere('w.refno', 'like', "%{$search}%")
+                    ->orWhere('w.reqby', 'like', "%{$search}%")
+                    ->orWhere('w.sorno', 'like', "%{$search}%")
+                    ->orWhere('w.cusna', 'like', "%{$search}%");
+            });
+        }
+
+        $recordsFiltered = (clone $query)->count();
+        $orderColumns = [0 => 'w.wonum', 1 => 'w.wodat', 2 => 'w.refno', 3 => 'w.reqby', 4 => 'w.sorno', 5 => 'w.cusna', 7 => 'w.created_at'];
+        $orderIndex = (int) $request->input('order.0.column', 7);
+        $orderBy = $orderColumns[$orderIndex] ?? 'w.created_at';
+        $direction = $request->input('order.0.dir') === 'asc' ? 'asc' : 'desc';
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 10);
+        $length = $length === -1 ? 100 : max(1, min($length, 100));
+        $periodClosed = DB::table('tperiode')->where('braco', Auth::user()->cabang)
+            ->orderByDesc('periode')->value('status') === 'C';
+
+        $data = $query->orderBy($orderBy, $direction)->orderBy('w.wonum')
+            ->skip($start)->take($length)->get()->map(function ($w) use ($periodClosed) {
+                $woid = e($w->woid);
+                $actions = '';
+                if (!$periodClosed && $w->braco === Auth::user()->cabang) {
+                    $actions = '<a href="' . route('wo.printWo', $woid) . '" class="badge bg-success" title="Print"><i class="bi bi-file-earmark-arrow-down"></i></a> '
+                        . '<a href="' . route('wo.detail', $woid) . '" class="badge bg-primary" title="Detail"><i class="bi bi-info-circle"></i></a> '
+                        . '<a href="' . route('wo.edit', $woid) . '" class="badge bg-warning" title="Edit"><i class="bi bi-pencil"></i></a> '
+                        . '<form id="delete-inv-' . $woid . '" action="' . route('wo.delete', $woid) . '" method="POST" style="display:inline">'
+                        . csrf_field() . method_field('DELETE')
+                        . '<a class="badge bg-danger btn-delete-inv" data-woid="' . $woid . '" title="Delete" style="cursor:pointer"><i class="bi bi-trash"></i></a></form>';
+                }
+
+                return [
+                    'wonum' => e($w->wonum ?: '-'),
+                    'wodat' => $w->wodat ? Carbon::parse($w->wodat)->format('d/m/Y') : '-',
+                    'reference' => e(trim(($w->reffc ?? '') . ' ' . ($w->refno ?? ''))),
+                    'reqby' => e($w->reqby ?: '-'),
+                    'sorno' => e(trim(($w->sorfc ?? '') . ($w->sorno ?? '')) ?: '-'),
+                    'cusna' => e($w->cusna ?: '-'),
+                    'created_at' => $w->created_at ? Carbon::parse($w->created_at)->format('d/m/Y H:i:s') : '-',
+                    'action' => $actions,
+                ];
+            });
+
+        return response()->json(['draw' => (int) $request->input('draw', 0), 'recordsTotal' => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered, 'data' => $data]);
     }
 
     /**
@@ -56,8 +111,12 @@ class WoController extends Controller
         $branches = DB::table('mbranches')->get();
 
         $costc = DB::table('mcost_tbl')->get();
+        $oldOprons = array_values(array_filter((array) old('opron', [])));
+        $oldProducts = $oldOprons
+            ? DB::table('mpromas')->whereIn('opron', $oldOprons)->get()->keyBy('opron')
+            : collect();
 
-        return view('production.work_order.wo_create', compact('periodeAktif', 'minDate', 'branches', 'costc'));
+        return view('production.work_order.wo_create', compact('periodeAktif', 'minDate', 'branches', 'costc', 'oldProducts'));
     }
 
     /**
@@ -65,29 +124,21 @@ class WoController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge(['wonum' => strtoupper(trim((string) $request->input('wonum')))]);
+        $request->validate([
+            'wonum' => ['required', 'string', 'max:20', function ($attribute, $value, $fail) use ($request) {
+                $exists = DB::table('tworkh')->where('wonum', $value)->exists();
+                if ($exists) $fail('Nomor Work Order sudah pernah digunakan. Silakan gunakan nomor lain.');
+            }],
+        ], ['wonum.required' => 'Nomor Work Order wajib diisi.']);
+
         DB::beginTransaction();
 
         try {
             $braco = $request->braco ?? auth()->user()->cabang;
             $formc = 'WO';
             $wodat = $request->wodat;
-            $year  = Carbon::parse($wodat)->format('y');
-
-            $last = DB::table('tworkh')
-                ->where('braco', $braco)
-                ->where('formc', $formc)
-                ->whereRaw("LEFT(wonum,2) = ?", [$year])
-                ->orderBy('wonum', 'desc')
-                ->lockForUpdate()
-                ->value('wonum');
-
-            if ($last) {
-                $number = (int) substr($last, 2) + 1;
-            } else {
-                $number = 1;
-            }
-
-            $wonum      = $year . str_pad($number, 4, '0', STR_PAD_LEFT);
+            $wonum      = trim($request->wonum);
             $woid       = $braco . $formc . $wonum;
             $bracoformc = $braco . $formc;
 
@@ -228,30 +279,6 @@ class WoController extends Controller
     }
 
     
-    public function generateWonum(Request $request)
-    {
-        $braco = auth()->user()->cabang;
-        $formc = 'WO';
-        $wodat = $request->wodat;
-
-        $year = Carbon::parse($wodat)->format('y');
-
-        $last = DB::table('tworkh')
-            ->where('braco', $braco)
-            ->where('formc', $formc)
-            ->whereRaw("LEFT(wonum,2) = ?", [$year])
-            ->orderBy('wonum','desc')
-            ->value('wonum');
-
-        if ($last) {
-            $number = (int)substr($last, 2) + 1;
-        } else {
-            $number = 1;
-        }
-
-        return $year . str_pad($number, 4, '0', STR_PAD_LEFT);
-    }
-
     public function getRa($braco)
     {
         $ra = DB::table('tsreqh')

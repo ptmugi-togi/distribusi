@@ -23,6 +23,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 @endif
+                @if($errors->any())
+                  <div class="alert alert-danger">{{ $errors->first() }}</div>
+                @endif
                 <div class="col-lg-12" style="padding:0px 10px 10px 0px;">
                     <a id="tambahWo" href="{{ route('wo.create') }}" type="button" class="btn btn-success"> Tambah</a>
                 </div>
@@ -41,42 +44,7 @@
                           <th class="text-center">Created At</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      @foreach ($wohdr as $w)
-                      <tr>
-                          <td class="text-center">{{ $w->wonum ?? '-' }}</td>
-                          <td class="text-center" data-order="{{ \Carbon\Carbon::parse($w->wodat)->format('Y-m-d') }}">
-                              {{ \Carbon\Carbon::parse($w->wodat)->format('d/m/Y') }}
-                          </td>
-                          <td class="">{{ $w->reffc }} {{ $w->refno}}</td>
-                          <td class="text-center">{{ $w->reqby ?? '-' }}</td>
-                          <td class="text-center">{{ $w->sorfc }}{{ $w->sorno ?? '-' }}</td>
-                          <td class="text-center">{{ $w->cusna ?? '-' }}</td>
-                          <td class="text-center">
-                              {{-- preview --}}
-                              {{-- <a href="{{ route('wo.previewWo', $w->woid) }}" class="badge bg-success" data-tooltip="true" data-bs-placement="top" title="Preview"><i class="bi bi-file-earmark-image-fill"></i></a> --}}
-
-                              {{-- print --}}
-                              @if (!$periodClosed && $w->braco == auth()->user()->cabang)
-                                <a href="{{ route('wo.printWo', $w->woid) }}" class="badge bg-success" data-tooltip="true" data-bs-placement="top" title="Print"><i class="bi bi-file-earmark-arrow-down"></i></a>
-                                
-                                <a href="/wo/{{ $w->woid }}/detail" class="badge bg-primary" data-tooltip="true" data-bs-placement="top" title="Detail"><i class="bi bi-info-circle"></i></a>
-                                <a href="/wo/{{ $w->woid }}/edit" class="badge bg-warning" data-tooltip="true" data-bs-placement="top" title="Edit"><i class="bi bi-pencil"></i></a>
-                                <form id="delete-inv-{{ $w->woid }}" action="{{ url('/wo/'.$w->woid.'/delete') }}" method="POST" style="display:inline;">
-                                  @csrf
-                                  @method('DELETE')
-                                  <a class="badge bg-danger btn-delete-inv" data-woid="{{ $w->woid }}" data-tooltip="true" data-bs-placement="top" title="Delete" style="cursor: pointer;">
-                                        <i class="bi bi-trash"></i>
-                                  </a>
-                                </form>
-                              @endif
-                          </td>
-                          <td class="text-center" data-order="{{ \Carbon\Carbon::parse($w->created_at)->format('Y-m-d H:i:s') }}">
-                              {{ \Carbon\Carbon::parse($w->created_at)->format('d/m/Y H:i:s') }}
-                          </td>
-                      </tr>
-                      @endforeach
-                    </tbody>
+                    <tbody></tbody>
                   </table>
                 </div>
               </div>
@@ -91,29 +59,28 @@
       $(function () {
         var table = $('#myTable').DataTable({
           destroy: true,
+          processing: true,
+          serverSide: true,
+          ajax: '{{ route('wo.datatable') }}',
           order: [[7, 'desc']],
           stateSave: false,
           responsive: true,
+          columns: [
+            { data: 'wonum', className: 'text-center' },
+            { data: 'wodat', className: 'text-center' },
+            { data: 'reference' },
+            { data: 'reqby', className: 'text-center' },
+            { data: 'sorno', className: 'text-center' },
+            { data: 'cusna', className: 'text-center' },
+            { data: 'action', className: 'text-center', orderable: false, searchable: false },
+            { data: 'created_at', className: 'text-center' }
+          ],
           columnDefs: [
             { targets: [7], visible: false }
           ]
         });
 
-        function initTooltip() {
-          document.querySelectorAll('[data-tooltip="true"]').forEach(function (el) {
-            new bootstrap.Tooltip(el, {
-              container: 'body',
-              boundary: 'window',
-              placement: 'top'
-            });
-          });
-        }
-
-        initTooltip();
-
-        table.on('draw responsive-display', function () {
-          initTooltip();
-        });
+        table.on('draw', function () {});
       });
     </script>
 
@@ -128,8 +95,8 @@
               const form = document.getElementById(`delete-inv-${woid}`);
 
               Swal.fire({
-                  title: 'Hapus BPB?',
-                  text: `Yakin ingin menghapus data BPB "${woid}" ini?`,
+                  title: 'Hapus Work Order?',
+                  text: `Yakin ingin menghapus Work Order "${woid}" ini?`,
                   icon: 'warning',
                   showCancelButton: true,
                   confirmButtonText: 'Ya, Hapus!',

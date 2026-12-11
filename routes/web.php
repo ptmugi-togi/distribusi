@@ -309,8 +309,8 @@ Route::get('/outstanding-stock-requisition', [OsrController::class,'index'])->mi
 Route::get('/osr/print', [OsrController::class, 'print'])->name('osr.print');
 
 Route::get('/wo', [WoController::class,'index'])->middleware('auth')->name('wo.index');
+Route::get('/wo/data', [WoController::class,'datatable'])->middleware('auth')->name('wo.datatable');
 Route::get('/wo/create', [WoController::class,'create'])->middleware('auth')->name('wo.create');
-Route::get('/generate-wonum', [WoController::class,'generateWonum'])->name('generate-wonum');
 Route::get('/get-ra-wo/{braco}', [WoController::class, 'getRa']);
 Route::get('/get-barang-ra/{bpbid}', [WoController::class, 'getBarangByRA']);
 Route::post('/wo/store', [WoController::class,'store'])->middleware('auth')->name('wo.store');
