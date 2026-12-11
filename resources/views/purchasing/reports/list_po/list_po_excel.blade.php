@@ -30,6 +30,10 @@
         <tbody>
             @foreach($items as $rows)
                 @foreach($rows as $item)
+                    @php
+                        $totalGross = (float) $item->price * (float) $item->poqty;
+                        $total = $totalGross - (float) $item->odisa;
+                    @endphp
                     <tr>
                         <td style="border: 1px solid #000;">{{ $item->braco }}</td>
                         <td style="border: 1px solid #000;">{{ $item->formc }}</td>
@@ -44,9 +48,9 @@
                         <td style="border: 1px solid #000;">{{ $item->stdqu }}</td>
                         <td style="border: 1px solid #000;">{{ $item->berat }}</td>
                         <td style="border: 1px solid #000;">{{ $item->price }}</td>
-                        <td style="border: 1px solid #000;">{{ $item->netpr }}</td>
+                        <td style="border: 1px solid #000;">{{ $totalGross }}</td>
                         <td style="border: 1px solid #000;">{{ $item->odisa }}</td>
-                        <td style="border: 1px solid #000;">{{ (float) $item->netpr - (float) $item->odisa }}</td>
+                        <td style="border: 1px solid #000;">{{ $total }}</td>
                         <td style="border: 1px solid #000;">{{ $item->curco }}</td>
                         <td style="border: 1px solid #000;">{{ $item->noted }}</td>
                     </tr>
