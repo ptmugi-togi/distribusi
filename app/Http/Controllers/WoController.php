@@ -50,16 +50,24 @@ class WoController extends Controller
 
         $recordsFiltered = (clone $query)->count();
         $orderColumns = [0 => 'w.wonum', 1 => 'w.wodat', 2 => 'w.refno', 3 => 'w.reqby', 4 => 'w.sorno', 5 => 'w.cusna', 7 => 'w.created_at'];
-        $orderIndex = (int) $request->input('order.0.column', 7);
-        $orderBy = $orderColumns[$orderIndex] ?? 'w.created_at';
-        $direction = $request->input('order.0.dir') === 'asc' ? 'asc' : 'desc';
+        $orders = $request->input('order', []);
+        if (empty($orders)) {
+            $orders = [['column' => 1, 'dir' => 'desc'], ['column' => 0, 'dir' => 'desc']];
+        }
         $start = max(0, (int) $request->input('start', 0));
         $length = (int) $request->input('length', 10);
         $length = $length === -1 ? 100 : max(1, min($length, 100));
         $periodClosed = DB::table('tperiode')->where('braco', Auth::user()->cabang)
             ->orderByDesc('periode')->value('status') === 'C';
 
-        $data = $query->orderBy($orderBy, $direction)->orderBy('w.wonum')
+        foreach ($orders as $order) {
+            $column = $orderColumns[(int) ($order['column'] ?? -1)] ?? null;
+            if ($column) {
+                $query->orderBy($column, ($order['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc');
+            }
+        }
+
+        $data = $query->orderBy('w.wodat', 'desc')->orderBy('w.wonum', 'desc')
             ->skip($start)->take($length)->get()->map(function ($w) use ($periodClosed) {
                 $woid = e($w->woid);
                 $actions = '';

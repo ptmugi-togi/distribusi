@@ -62,7 +62,7 @@
           processing: true,
           serverSide: true,
           ajax: '{{ route('wo.datatable') }}',
-          order: [[7, 'desc']],
+          order: [[1, 'desc'], [0, 'desc']],
           stateSave: false,
           responsive: true,
           columns: [
