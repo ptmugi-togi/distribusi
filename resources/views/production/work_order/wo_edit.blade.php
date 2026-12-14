@@ -50,7 +50,7 @@
                     </div>
 
                     <div class="col-md-6 mt-3">
-                        <label for="reqby" class="form-label">Request By</label>
+                        <label for="reqby" class="form-label">Request By/BPB</label>
                         <input type="text" class="form-control" id="reqby" value="{{ $wo->reqby }}" disabled>
                     </div>
 
@@ -163,9 +163,11 @@
 @push('scripts')
     <script>
         $(document).ready(function () {
-            $('select.opron').each(function () {
-                initOpronWithSelected($(this));
-            });
+            setTimeout(function () {
+                $('select.opron').each(function () {
+                    initOpronWithSelected($(this));
+                });
+            }, 200);
         });
 
         // init opron awal load
@@ -174,13 +176,13 @@
             const selectedText = $select.data('text');
             const stdqu        = $select.data('stdqu');
 
-            if ($('#reqby').val() === '-' && selectedId) {
+            if (selectedId) {
                 const option = new Option(selectedText, selectedId, true, true);
                 $select.append(option);
+                $select.attr('data-stdqu', stdqu || '');
             }
-            
-            applyOpronMode($select);
 
+            applyOpronMode($select);
 
             if (stdqu) {
                 const $item = $select.closest('.accordion-item');
@@ -191,64 +193,11 @@
             setAccordionTitle($select.closest('.accordion-item'));
         }
 
-        function reqbyToBpbid(reqby){
-            // RA/260001/PST
-            if(!reqby || reqby === '-') return null;
-
-            const parts = reqby.split('/');
-            if(parts.length !== 3) return null;
-
-            const number = parts[1];
-            const branch = parts[2];
-
-            return branch + 'RA' + number; // PSTRA260001
-        }
-
         function applyOpronMode($select) {
-            const reqby = $('#reqby').val();
-
             if ($select.hasClass('select2-hidden-accessible')) {
                 $select.select2('destroy');
             }
-
-            if (reqby === '-') {
-                loadMasterProduct($select);
-                return;
-            }
-
-            const bpbid = reqbyToBpbid(reqby);
-
-            if (!bpbid) {
-                $select.append('<option value="" disabled selected>Format RA tidak valid</option>');
-                return;
-            }
-
-            $select.append('<option value="">Loading...</option>');
-
-            $.get('/get-barang-ra/' + bpbid, function (data) {
-                $select.empty().append('<option value="" disabled selected>Pilih Barang (RA)</option>');
-
-                const selectedId = $select.data('selected');
-                
-                data.forEach(item => {
-                    $select.append(`
-                        <option value="${item.opron}"
-                                data-qty="${item.rqqty}"
-                                data-stdqu="${item.stdqu}">
-                            ${item.opron} - ${item.prona}
-                        </option>
-                    `);
-                });
-
-                $select.select2({
-                    width: '100%',
-                    theme: 'bootstrap-5'
-                });
-
-                if (selectedId) {
-                    $select.val(selectedId).trigger('change');
-                }
-            });
+            loadMasterProduct($select);
         }
 
         // ambil master product

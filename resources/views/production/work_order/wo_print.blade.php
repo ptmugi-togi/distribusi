@@ -102,7 +102,7 @@
             <td style="width:2%; vertical-align:top;">:<br>:<br>:<br>:<br>:</td>
             <td style="width:13%; vertical-align:top;">
                 {{ $wohdr->formc }} {{ $wohdr->wonum }}<br>
-                {{ $wohdr->wodat }}<br>
+                {{ $wohdr->wodat ? \Carbon\Carbon::parse($wohdr->wodat)->format('d-m-Y') : '-' }}<br>
                 {{ $wohdr->sorno }}<br>
                 {{ $wohdr->reqby }}<br>
                 {{ \Carbon\Carbon::parse($wohdr->reqdt)->format('d-m-Y') }}<br>

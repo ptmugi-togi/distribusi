@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="col-md-6 mt-3">
-                    <label for="reqby" class="form-label">Request By</label>
+                    <label for="reqby" class="form-label">Request By/BPB</label>
                     <input type="text" class="form-control" id="reqby" value="{{ $wo->reqby }}" disabled>
                 </div>
 

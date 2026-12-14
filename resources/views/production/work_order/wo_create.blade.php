@@ -61,9 +61,15 @@
             </div>
 
             <div class="col-md-6 mt-3">
-                <label for="refno" class="form-label">Request By</label><span class="text-danger"> *</span>
-                <div class="input-group">
-                    <input type="text" class="form-control text-uppercase" name="reffc" id="reffc" value="{{ old('reffc') }}" style="max-width: 130px;">
+                <label for="refno" class="form-label">Request By/BPB</label><span class="text-danger"> *</span>
+                <div class="input-group flex-nowrap">
+                    <div style="width: 110px; flex-shrink: 0;">
+                        <select class="select2 form-control" name="reffc" id="reffc">
+                            <option value="" {{ old('reffc') ? '' : 'selected' }}></option>
+                            <option value="RA" {{ old('reffc') == 'RA' ? 'selected' : '' }}>RA</option>
+                            <option value="PB" {{ old('reffc') == 'PB' ? 'selected' : '' }}>PB</option>
+                        </select>
+                    </div>
                     <input type="text" class="form-control text-uppercase" name="refno" id="refno" value="{{ old('refno') }}" required>
                 </div>
             </div>
@@ -80,8 +86,13 @@
 
             <div class="col-md-6 mt-3">
                 <label for="sorno" class="form-label">Order Confirmation Number</label><span class="text-danger"> *</span>
-                <div class="input-group">
-                    <input type="text" class="form-control text-uppercase" name="sorfc" id="sorfc" value="{{ old('sorfc') }}" style="max-width: 130px;">
+                <div class="input-group flex-nowrap">
+                    <div style="width: 110px; flex-shrink: 0;">
+                        <select class="select2 form-control" name="sorfc" id="sorfc">
+                            <option value="SA" {{ old('sorfc') == 'SA' ? 'selected' : '' }}>SA</option>
+                            <option value="SB" {{ old('sorfc') == 'SB' ? 'selected' : '' }}>SB</option>
+                        </select>
+                    </div>
                     <input type="text" class="form-control text-uppercase" name="sorno" id="sorno" value="{{ old('sorno') }}" required>
                 </div>
             </div>

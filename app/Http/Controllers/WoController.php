@@ -83,7 +83,6 @@ class WoController extends Controller
                 return [
                     'wonum' => e($w->wonum ?: '-'),
                     'wodat' => $w->wodat ? Carbon::parse($w->wodat)->format('d/m/Y') : '-',
-                    'reference' => e(trim(($w->reffc ?? '') . ' ' . ($w->refno ?? ''))),
                     'reqby' => e($w->reqby ?: '-'),
                     'sorno' => e(trim(($w->sorfc ?? '') . ($w->sorno ?? '')) ?: '-'),
                     'cusna' => e($w->cusna ?: '-'),
@@ -149,6 +148,16 @@ class WoController extends Controller
             $wonum      = trim($request->wonum);
             $woid       = $braco . $formc . $wonum;
             $bracoformc = $braco . $formc;
+            $reffc = trim((string) $request->reffc);
+            $refno = trim((string) $request->refno);
+            $reqbr = trim((string) $request->reqbr);
+
+            if (filled($reffc)) {
+                $parts = array_filter([$reffc, $refno, $reqbr], fn($v) => filled($v));
+                $reqby = !empty($parts) ? implode('/', $parts) : null;
+            } else {
+                $reqby = filled($refno) ? $refno : null;
+            }
 
             // Simpan header
             WoHdr::create([
@@ -163,6 +172,7 @@ class WoController extends Controller
                 'ppose'      => $request->ppose,
                 'reffc'      => $request->reffc,
                 'refno'      => $request->refno,
+                'reqby'      => $reqby,
                 'reqdt'      => $request->reqdt,
                 'cusna'      => $request->cusna,
                 'sorfc'      => $request->sorfc,

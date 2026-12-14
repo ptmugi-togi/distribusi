@@ -36,7 +36,6 @@
                       <tr>
                           <th class="text-center">No. WO</th>
                           <th class="text-center">WO Date</th>
-                          <th class="text-center">Refference</th>
                           <th class="text-center">Request By</th>
                           <th class="text-center">No. OC</th>
                           <th class="text-center">Customer</th>
@@ -68,7 +67,6 @@
           columns: [
             { data: 'wonum', className: 'text-center' },
             { data: 'wodat', className: 'text-center' },
-            { data: 'reference' },
             { data: 'reqby', className: 'text-center' },
             { data: 'sorno', className: 'text-center' },
             { data: 'cusna', className: 'text-center' },
@@ -76,7 +74,7 @@
             { data: 'created_at', className: 'text-center' }
           ],
           columnDefs: [
-            { targets: [7], visible: false }
+            { targets: [6], visible: false }
           ]
         });
 

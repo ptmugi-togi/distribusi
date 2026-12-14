@@ -824,7 +824,7 @@ class PdfController extends Controller
         $mpdf->SetHTMLFooterByName('myFooter', 'E_ALL');
 
         // save PDF jadi string
-        $filename = $wohdr->braco.'-'.$wohdr->formc.$wohdr->wonum.'.pdf';
+        $filename = 'WO ' . $wohdr->wonum . '.pdf';
         $pdfContent = $mpdf->Output($filename, 'S');
 
         return response($pdfContent)
