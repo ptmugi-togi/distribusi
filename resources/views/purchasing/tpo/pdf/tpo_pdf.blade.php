@@ -145,7 +145,6 @@
             </tr>
         </thead>
         <tbody>
-            @php $totalpph = 0; @endphp
             @foreach($tpohdr->tpodtl as $i => $d)
                 @php
                     $weightFactor = (float) ($d->berat ?? 0) > 0 ? (float) $d->berat : 1;
@@ -155,8 +154,6 @@
                         $diskonDetail = round($lineGross * ((float) $d->odisp / 100), 2);
                     }
                     $jumlah = round(max(0, $lineGross - $diskonDetail), 2);
-                    $pph = round($jumlah * (($d->pphd ?? 0) / 100), 2);
-                    $totalpph += $pph;
                 @endphp
                 <tr>
                     <td class="center">{{ $d->poqty }} {{ $d->mpromas->stdqu }}</td>
@@ -184,12 +181,11 @@
             <tr>
                 @php
                     $diskon     = $tpohdr->diamt ?? 0;
-                    $netamount  = $tpohdr->gramt ?? 0;
+                    $netamount  = (float) ($tpohdr->gramt ?? 0);
                     $subtotal   = round($netamount + $diskon, 2);
                     $ppn        = $tpohdr->txamt ?? 0;
-                    $pphRate    = floatval($tpohdr->pph ?? 0);
-                    $pphHeader  = $tpohdr->pphv ?? 0;
-                    $grandtotal = round($netamount + $ppn + $pphHeader, 2);
+                    $pphv       = (float) ($tpohdr->pphv ?? 0);
+                    $grandtotal = round($netamount + $ppn + $pphv, 2);
                 @endphp
     
                 <td style="width:60%; vertical-align:top">
@@ -217,8 +213,8 @@
                             <td class="right">{{ $ppn > 0 ? formatNumberOnly($ppn, $tpohdr->curco) : '0' }}</td>
                         </tr>
                         <tr>
-                            <td>PPH {{ $pphRate != 0 ? $pphRate . '%' : '' }}</td>
-                            <td class="right">{{ $pphHeader != 0 ? formatNumberOnly($pphHeader, $tpohdr->curco) : '0' }}</td>
+                            <td>PPH</td>
+                            <td class="right">{{ $pphv != 0 ? formatNumberOnly($pphv, $tpohdr->curco) : '0' }}</td>
                         </tr>
                         <tr>
                             <td><strong>Grand Total</strong></td>

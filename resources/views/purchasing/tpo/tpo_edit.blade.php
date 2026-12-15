@@ -523,9 +523,6 @@
                     const qty    = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
                     const weight = parseFloat(document.getElementById(`weigh-${index}`)?.value) || 0;
                     const type   = document.getElementById(`odisc_type-${index}`)?.value || "percent";
-                    const pphdEl = document.getElementById(`pphd-${index}`);
-                    const pphd   = (!isImport && pphdEl && !pphdEl.disabled) ? (parseFloat(pphdEl.value) || 0) : 0;
-
                     const odispEl = document.getElementById(`odisp-${index}`);
                     const odisaEl = document.getElementById(`odisa-${index}`);
                     const weightFactor = !isImport && weight > 0 ? weight : 1;
@@ -547,8 +544,7 @@
                     }
 
                     const lineNet = Math.max(0, lineGross - odisa);
-                    const linePph = parseFloat((lineNet * (pphd / 100)).toFixed(2));
-                    rawSubtotal += (lineNet + linePph);
+                    rawSubtotal += lineNet;
                 });
 
                 rawSubtotal = parseFloat(rawSubtotal.toFixed(2));
@@ -570,13 +566,9 @@
                         const qty    = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
                         const weight = parseFloat(document.getElementById(`weigh-${index}`)?.value) || 0;
                         const odisa  = parseFloat(document.getElementById(`odisa-${index}`)?.value) || 0;
-                        const pphdEl = document.getElementById(`pphd-${index}`);
-                        const pphd   = (!isImport && pphdEl && !pphdEl.disabled) ? (parseFloat(pphdEl.value) || 0) : 0;
-
                         const weightFactor = !isImport && weight > 0 ? weight : 1;
                         const lineNet = Math.max(0, (price * weightFactor * qty) - odisa);
-                        const linePph = parseFloat((lineNet * (pphd / 100)).toFixed(2));
-                        rawSubtotal += (lineNet + linePph);
+                        rawSubtotal += lineNet;
                     });
                     rawSubtotal = parseFloat(rawSubtotal.toFixed(2));
                 }
@@ -627,7 +619,22 @@
                 // PPH Header (pphv) dari Total Net Amount (gramt)
                 const pphEl       = document.getElementById("pph");
                 const pphRate     = (!isImport && pphEl && !pphEl.disabled) ? (parseFloat(pphEl.value) || 0) : 0;
-                const pphv        = parseFloat((gramt * (pphRate / 100)).toFixed(2));
+                let detailPph = 0;
+                if (!isImport) {
+                    document.querySelectorAll("[id^=accordion-item-]").forEach((item) => {
+                        const index = item.id.split("-")[2];
+                        const price = parseFloat(document.getElementById(`priceraw-${index}`)?.value) || 0;
+                        const qty = parseFloat(document.getElementById(`poqty-${index}`)?.value) || 0;
+                        const weight = parseFloat(document.getElementById(`weigh-${index}`)?.value) || 0;
+                        const discount = parseFloat(document.getElementById(`odisa-${index}`)?.value) || 0;
+                        const pphdInput = document.getElementById(`pphd-${index}`);
+                        const pphd = pphdInput && !pphdInput.disabled ? (parseFloat(pphdInput.value) || 0) : 0;
+                        const weightFactor = weight > 0 ? weight : 1;
+                        const lineNet = Math.max(0, (price * weightFactor * qty) - discount);
+                        detailPph += parseFloat((lineNet * (pphd / 100)).toFixed(2));
+                    });
+                }
+                const pphv = isImport ? 0 : parseFloat((detailPph + (gramt * (pphRate / 100))).toFixed(2));
                 const pphvHidden  = document.getElementById("pphv");
                 const pphvDisplay = document.getElementById("pphv_display");
                 if (pphvHidden) pphvHidden.value = pphv;

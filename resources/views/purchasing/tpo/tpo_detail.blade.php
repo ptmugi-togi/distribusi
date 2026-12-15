@@ -66,11 +66,32 @@
 
             <div class="col-md-6 mt-3">
                 <label class="form-label">Dikirim ke</label>
-                <input type="text" class="form-control"
-                    value="{{ $tpohdr->delco == 'PST' ? 'PST (Pusat)' : 
-                            ($tpohdr->delco == 'CKG' ? 'CKG (Cakung)' : 
-                            ($tpohdr->delco == 'D3' ? 'D3 (Duren 3)' : '')) }}" 
-                    disabled>
+                <input type="text" class="form-control" value="{{ $tpohdr->delco}}" disabled>
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <label class="form-label">Contact Person</label>
+                <input type="text" class="form-control" value="{{ $tpohdr->dconp ?? '' }}" disabled style="background-color: #e9ecef;">
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <label class="form-label">Delivery Name</label>
+                <input type="text" class="form-control" value="{{ $tpohdr->delnm ?? '' }}" disabled style="background-color: #e9ecef;">
+            </div>
+
+            <div class="col-md-12 mt-3">
+                <label class="form-label">Delivery Address</label>
+                <textarea class="form-control" rows="2" disabled style="background-color: #e9ecef;">{{ $tpohdr->dtoa ?? '' }}</textarea>
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <label class="form-label">Phone</label>
+                <input type="text" class="form-control" value="{{ $tpohdr->dphone ?? '' }}" disabled style="background-color: #e9ecef;">
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <label class="form-label">Fax</label>
+                <input type="text" class="form-control" value="{{ $tpohdr->dfax ?? '' }}" disabled style="background-color: #e9ecef;">
             </div>
         </div>
 

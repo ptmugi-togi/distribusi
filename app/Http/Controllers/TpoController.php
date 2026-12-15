@@ -190,6 +190,7 @@ class TpoController extends Controller
         $pono = $request->pono;
         $isImport = ($request->potype === 'Import');
         $rawSubtotal = 0;
+        $detailPphTotal = 0;
         $detailsToInsert = [];
 
         if ($request->has('opron')) {
@@ -215,7 +216,8 @@ class TpoController extends Controller
 
                 $netpr        = round(max(0, $lineGross - $odisa), 2);
                 $linePph      = round($netpr * ($pphd / 100), 2);
-                $rawSubtotal += ($netpr + $linePph);
+                $rawSubtotal += $netpr;
+                $detailPphTotal += $linePph;
 
                 $detailsToInsert[] = [
                     'pono'   => $pono,
@@ -259,7 +261,8 @@ class TpoController extends Controller
         $vatax = floatval($request->vatax ?? 0);
         $txamt = round($gramt * ($vatax / 100), 2);
         $pph   = $isImport ? 0 : floatval($request->pph ?? 0);
-        $pphv  = $isImport ? 0 : round($gramt * ($pph / 100), 2);
+        $pphHeader = $isImport ? 0 : round($gramt * ($pph / 100), 2);
+        $pphv  = $isImport ? 0 : round($detailPphTotal + $pphHeader, 2);
 
         $HeaderData = $request->only([
             'pono',
@@ -363,6 +366,7 @@ class TpoController extends Controller
                 ->whereIn('braco', ['PST', 'CKG', 'JK1', 'JK2'])->first();
 
             $rawSubtotal = 0;
+            $detailPphTotal = 0;
             $processedDetails = [];
 
             if ($request->has('opron')) {
@@ -389,7 +393,8 @@ class TpoController extends Controller
 
                     $netpr        = round(max(0, $lineGross - $odisa), 2);
                     $linePph      = round($netpr * ($pphd / 100), 2);
-                    $rawSubtotal += ($netpr + $linePph);
+                    $rawSubtotal += $netpr;
+                    $detailPphTotal += $linePph;
 
                     $processedDetails[] = [
                         'idpo' => $idpo,
@@ -436,7 +441,8 @@ class TpoController extends Controller
             $vatax = floatval($request->vatax ?? 0);
             $txamt = round($gramt * ($vatax / 100), 2);
             $pph   = $isImport ? 0 : floatval($request->pph ?? 0);
-            $pphv  = $isImport ? 0 : round($gramt * ($pph / 100), 2);
+            $pphHeader = $isImport ? 0 : round($gramt * ($pph / 100), 2);
+            $pphv  = $isImport ? 0 : round($detailPphTotal + $pphHeader, 2);
 
             $tpohdr->fill($request->only([
                 'formc',
