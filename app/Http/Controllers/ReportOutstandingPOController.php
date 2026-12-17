@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 use App\Models\Mbranch;
 use App\Models\Mvendor;
@@ -107,6 +108,7 @@ class ReportOutstandingPOController extends Controller
 
     public function previewOutstandingPO(Request $req)
     {
+        $this->validateDateRange($req);
         $html = view('purchasing.reports.list_po.list_po_preview', $this->previewData($req))->render();
 
         $mpdf = new \Mpdf\Mpdf([
@@ -123,6 +125,7 @@ class ReportOutstandingPOController extends Controller
 
     public function exportExcel(Request $req)
     {
+        $this->validateDateRange($req);
         $html = view('purchasing.reports.list_po.list_po_excel', [
             'items' => $this->queryOutstandingPO($req),
         ])->render();
@@ -149,5 +152,27 @@ class ReportOutstandingPOController extends Controller
             'selectedSupplier' => $vendor ? $vendor->supno . ' - ' . $vendor->supna : null,
             'brana' => $branch->brana ?? Auth::user()->cabang,
         ];
+    }
+
+    private function validateDateRange(Request $request): void
+    {
+        $request->validate([
+            'bdate_s' => ['required', 'date'],
+            'bdate_e' => ['required', 'date', 'after_or_equal:bdate_s'],
+        ], [
+            'bdate_s.required' => 'Tanggal awal wajib dipilih.',
+            'bdate_s.date' => 'Tanggal awal tidak valid.',
+            'bdate_e.required' => 'Tanggal akhir wajib dipilih.',
+            'bdate_e.date' => 'Tanggal akhir tidak valid.',
+            'bdate_e.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
+        ]);
+
+        $start = Carbon::parse($request->bdate_s)->startOfDay();
+        $end = Carbon::parse($request->bdate_e)->startOfDay();
+        if ($end->greaterThan($start->copy()->addMonthsNoOverflow(6))) {
+            throw ValidationException::withMessages([
+                'bdate_e' => 'Rentang tanggal List PO maksimal 6 bulan.',
+            ]);
+        }
     }
 }
