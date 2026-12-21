@@ -45,14 +45,14 @@
                 </div>
                 <div class="col-md-6 mt-3">
                     <label for="bdate_s" class="form-label">Date Start (dd/mm/yyyy)</label><span class="text-danger"> *</span>
-                    <input type="date" class="form-control" name="bdate_s" id="bdate_s" value="{{ old('bdate_s', $bdate_s) }}" required>
+                    <input type="date" class="form-control" name="bdate_s" id="bdate_s" value="{{ old('bdate_s') }}" required>
                     <small class="form-text text-danger">Rentang maksimal 6 bulan.</small>
                     @error('bdate_s')<small class="text-danger d-block">{{ $message }}</small>@enderror
                 </div>
 
                 <div class="col-md-6 mt-3">
                     <label for="bdate_e" class="form-label">Date End (dd/mm/yyyy)</label><span class="text-danger"> *</span>
-                    <input type="date" class="form-control" name="bdate_e" id="bdate_e" value="{{ old('bdate_e', $bdate_e) }}" required>
+                    <input type="date" class="form-control" name="bdate_e" id="bdate_e" value="{{ old('bdate_e') }}" required>
                     @error('bdate_e')<small class="text-danger d-block">{{ $message }}</small>@enderror
                 </div>
 
