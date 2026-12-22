@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\ClsController;
 use App\Http\Controllers\DepoController;
 use App\Http\Controllers\BrandController;
@@ -86,7 +87,17 @@ Route::post('/logout', [LoginController::class,'logout']);
 Route::get('/api/products', [ProductController::class, 'getProducts'])->name('api.products');
 Route::get('/api/spareparts', [ProductController::class, 'getSpareparts'])->name('api.spareparts');
 
-Route::get('/dashboard', function () { return view('home'); })->middleware('auth')->name('dashboard');
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+    $branch = DB::table('mbranches')->where('braco', $user->cabang)->first();
+    $activePeriod = DB::table('tperiode')
+        ->where('braco', $user->cabang)
+        ->where('status', 'O')
+        ->orderByDesc('periode')
+        ->first();
+
+    return view('home', compact('user', 'branch', 'activePeriod'));
+})->middleware('auth')->name('dashboard');
 
 Route::get('/register', [LoginController::class,'registerUser'])->middleware('auth');
 Route::get('/cekUsername', [LoginController::class,'cekUsername']);
