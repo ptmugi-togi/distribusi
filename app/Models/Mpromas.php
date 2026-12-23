@@ -40,10 +40,10 @@ class Mpromas extends Model
         'garan',
         'acinv',
         'achpp',
-        'acals',
+        'acsls',
         'acdis',
         'pbilp',
-        'ijtype',
+        'ijtyp',
         'id_cls'
     ];
 

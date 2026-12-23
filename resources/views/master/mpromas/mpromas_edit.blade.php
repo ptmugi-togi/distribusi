@@ -155,7 +155,7 @@
                     
                     <div class="col-md-4">
                         <label class="form-label">Ijin Type</label>
-                        <input type="text" class="form-control text-uppercase" id="ijtype" name="ijtype" value="{{ $mpromas->ijtype }}">
+                        <input type="text" class="form-control text-uppercase" id="ijtyp" name="ijtyp" value="{{ $mpromas->ijtyp }}">
                     </div>
                     
                     <div class="col-md-4">
@@ -180,7 +180,7 @@
                     
                     <div class="col-md-4">
                         <label class="form-label">A/C Gross Sales</label>
-                        <input type="text" class="form-control text-uppercase" id="acals" name="acals" value="{{ $mpromas->acals }}">
+                        <input type="text" class="form-control text-uppercase" id="acsls" name="acsls" value="{{ $mpromas->acsls }}">
                     </div>
                     
                     <div class="col-md-4">

@@ -57,22 +57,31 @@
 @push('scripts')
     <script>
       $(function () {
+        const emptyDash = function (data, type) {
+          if (type === 'display' || type === 'filter') {
+            if (data === null || data === undefined || String(data).trim() === '') {
+              return '-';
+            }
+          }
+          return data;
+        };
+
         var table = $('#myTable').DataTable({
           destroy: true,
           order: [[0, 'asc']],
           stateSave: false,
           responsive: true,
           processing: true,
-            serverSide: true,
-            ajax: "{{ route('mpromas.data') }}",
-            columns: [
-              { data: 'opron', name: 'opron' },
-              { data: 'prona', name: 'prona' },
-              { data: 'itype', name: 'mitype_tbl.descr_itype' },
-              { data: 'sgrup', name: 'msgrup.descr_sgrup' },
-              { data: 'ssgrup', name: 'mssgrup.descr_ssgrup' },
-              { data: 'action', name: 'action', orderable: false, searchable: false}
-            ]
+          serverSide: true,
+          ajax: "{{ route('mpromas.data') }}",
+          columns: [
+            { data: 'opron', name: 'opron', render: emptyDash },
+            { data: 'prona', name: 'prona', render: emptyDash },
+            { data: 'itype', name: 'mitype_tbl.descr_itype', render: emptyDash },
+            { data: 'sgrup', name: 'msgrup.descr_sgrup', render: emptyDash },
+            { data: 'ssgrup', name: 'mssgrup.descr_ssgrup', render: emptyDash },
+            { data: 'action', name: 'action', orderable: false, searchable: false }
+          ]
         });
 
         function initTooltip() {

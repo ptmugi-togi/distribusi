@@ -106,7 +106,7 @@
                     
                     <div class="col-md-4">
                         <label class="form-label">Ijin Type</label>
-                        <input type="text" class="form-control text-uppercase" id="ijtype" name="ijtype" value="{{ $mpromas->ijtype }}" disabled>
+                        <input type="text" class="form-control text-uppercase" id="ijtyp" name="ijtyp" value="{{ $mpromas->ijtyp }}" disabled>
                     </div>
                     
                     <div class="col-md-4">
