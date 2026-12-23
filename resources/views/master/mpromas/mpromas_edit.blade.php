@@ -44,9 +44,12 @@
                     <div class="col-md-4">
                         <label class="form-label">Inventory Type</label><span class="text-danger"> *</span>
                         <select class="form-control select2 text-uppercase" name="itype_id" id="itype_id" required>
+                            <option value="" {{ empty($mpromas->itype_id) ? 'selected' : '' }} disabled>
+                                Silahkan Pilih Inventory Type
+                            </option>
                             @foreach ($itypes as $i)
                                 <option value="{{ $i->itype_id }}"
-                                    {{ $mpromas->itype_id == $i->itype_id ? 'selected' : '' }}>
+                                    {{ (string) old('itype_id', $mpromas->itype_id) === (string) $i->itype_id ? 'selected' : '' }}>
                                     {{ $i->itype_id }} - {{ $i->descr_itype }}
                                 </option>
                             @endforeach
