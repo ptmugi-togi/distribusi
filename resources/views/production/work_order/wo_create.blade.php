@@ -89,6 +89,7 @@
                 <div class="input-group flex-nowrap">
                     <div style="width: 110px; flex-shrink: 0;">
                         <select class="select2 form-control" name="sorfc" id="sorfc">
+                            <option value="" {{ old('sorfc') ? '' : 'selected' }}></option>
                             <option value="SA" {{ old('sorfc') == 'SA' ? 'selected' : '' }}>SA</option>
                             <option value="SB" {{ old('sorfc') == 'SB' ? 'selected' : '' }}>SB</option>
                         </select>
