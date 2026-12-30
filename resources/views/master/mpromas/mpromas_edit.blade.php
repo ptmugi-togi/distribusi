@@ -22,13 +22,13 @@
                     @method('PUT')
 
                     <div class="col-md-2">
-                        <label class="form-label">Product No.</label>
-                        <input type="text" class="form-control text-uppercase" id="masterOpron" name="opron" value="{{ $mpromas->opron }}">
+                        <label class="form-label">Product No.</label><span class="text-danger"> *</span>
+                        <input type="text" class="form-control text-uppercase" id="masterOpron" name="opron" value="{{ $mpromas->opron }}" required>
                     </div>
 
                     <div class="col-md-5">
-                        <label class="form-label">Product Name</label>
-                        <input type="text" class="form-control text-uppercase" id="prona" name="prona" value="{{ $mpromas->prona }}">
+                        <label class="form-label">Product Name</label><span class="text-danger"> *</span>
+                        <input type="text" class="form-control text-uppercase" id="prona" name="prona" value="{{ $mpromas->prona }}" required>
                     </div>
 
                     <div class="col-md-5">
@@ -37,8 +37,8 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label">Standard Unit</label>
-                        <input type="text" class="form-control text-uppercase" id="stdqu" name="stdqu" value="{{ $mpromas->stdqu }}">
+                        <label class="form-label">Standard Unit</label><span class="text-danger"> *</span>
+                        <input type="text" class="form-control text-uppercase" id="stdqu" name="stdqu" value="{{ $mpromas->stdqu }}" required>
                     </div>
 
                     <div class="col-md-4">

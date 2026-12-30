@@ -37,8 +37,8 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label">Standard Unit</label>
-                        <input type="text" class="form-control text-uppercase" id="stdqu" name="stdqu">
+                        <label class="form-label">Standard Unit</label><span class="text-danger"> *</span>
+                        <input type="text" class="form-control text-uppercase" id="stdqu" name="stdqu" required>
                     </div>
 
                     <div class="col-md-4">
