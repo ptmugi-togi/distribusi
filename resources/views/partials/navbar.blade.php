@@ -384,12 +384,22 @@
             <i class="bi bi-circle"></i><span>Invoice</span>
             </a>
           </li>
+          <li>
+            <a href="{{ route('lcp_calculation.index') }}">
+            <i class="bi bi-circle"></i><span>LCP Calculation</span>
+            </a>
+          </li>
           <li class="nav-item">
               <a class="nav-link collapsed" data-bs-target="#subPurchasing-nav" data-bs-toggle="collapse" href="#">
                 <i class="bi bi-file-earmark-text"></i><span>Reports</span>
                 <i class="bi bi-chevron-down ms-auto"></i>
               </a>
               <ul id="subPurchasing-nav" class="nav-content collapse" data-bs-parent="#purchasing-nav">
+                <li>
+                  <a href="{{ route('lcp_calculation_report.create') }}">
+                  <i class="bi bi-circle"></i><span>LCP Calculation Report</span>
+                  </a>
+                </li>
                 <li>
                   <a href="{{ route('listpo.create') }}">
                   <i class="bi bi-circle"></i><span>List PO</span>

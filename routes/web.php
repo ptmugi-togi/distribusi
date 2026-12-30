@@ -64,9 +64,11 @@ use App\Http\Controllers\NationalStockPositionController;
 use App\Http\Controllers\ClosePeriodController;
 use App\Http\Controllers\GarantieCardReleaseController;
 use App\Http\Controllers\ApPaymentController;
+use App\Http\Controllers\LcpCalculationController;
 use App\Http\Controllers\ReportOutstandingApPaymentController;
 use App\Http\Controllers\HsCodeController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\LcpCalculationReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -557,3 +559,13 @@ Route::put('/ap-payment/{id}', [ApPaymentController::class,'update'])->middlewar
 
 Route::get('/outstanding-ap-payment', [ReportOutstandingApPaymentController::class, 'index'])->middleware('auth')->name('outstanding_ap_payment.create');
 Route::get('/outstanding-ap-payment/preview', [ReportOutstandingApPaymentController::class, 'preview'])->middleware('auth')->name('outstanding_ap_payment.preview');
+
+Route::get('/lcp-calculation', [LcpCalculationController::class, 'index'])->middleware('auth')->name('lcp_calculation.index');
+Route::get('/lcp-calculation/data', [LcpCalculationController::class, 'data'])->middleware('auth')->name('lcp_calculation.data');
+Route::get('/lcp-calculation/create', [LcpCalculationController::class, 'create'])->middleware('auth')->name('lcp_calculation.create');
+Route::post('/lcp-calculation', [LcpCalculationController::class, 'store'])->middleware('auth')->name('lcp_calculation.store');
+Route::get('/lcp-calculation/{braco}/{formc}/{rinum}/edit', [LcpCalculationController::class, 'edit'])->middleware('auth')->name('lcp_calculation.edit');
+Route::put('/lcp-calculation/{braco}/{formc}/{rinum}', [LcpCalculationController::class, 'update'])->middleware('auth')->name('lcp_calculation.update');
+
+Route::get('/lcp-calculation-report', [LcpCalculationReportController::class, 'index'])->middleware('auth')->name('lcp_calculation_report.create');
+Route::get('/lcp-calculation-report/preview', [LcpCalculationReportController::class, 'preview'])->middleware('auth')->name('lcp_calculation_report.preview');

@@ -30,6 +30,8 @@ class invoiceHdr extends Model
         'payment',
         'tfreight',
         'crate',
+        'frate',
+        'sts01',
         'created_at',
         'created_by',
         'updated_at',

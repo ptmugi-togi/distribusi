@@ -17,6 +17,7 @@ public $timestamps = true;
 protected $fillable = [
     'braco',
     'formc',
+    'bracoformc',
     'rinum',
     'nocal',
     'blnum',
