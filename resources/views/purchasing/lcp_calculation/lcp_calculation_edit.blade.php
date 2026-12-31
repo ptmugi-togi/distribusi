@@ -42,6 +42,10 @@
                             <input type="text" class="form-control" value="{{ $ri->rinum }}" disabled style="background-color: #e9ecef;">
                         </div>
                         <div class="col-md-6">
+                            <label class="form-label">Curco</label>
+                            <input type="text" class="form-control" value="{{ $invoices->first()->curco ?? '' }}" disabled style="background-color: #e9ecef;">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label">BL/AWB No.</label>
                             <input type="text" class="form-control" value="{{ $ri->blnum }}" disabled style="background-color: #e9ecef;">
                         </div>

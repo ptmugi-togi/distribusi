@@ -51,20 +51,24 @@
 
                         <div class="row g-3">
                             <div class="col-md-6">
+                                <label class="form-label">Curco</label>
+                                <input type="text" class="form-control" value="{{ $invoices->first()->curco ?? '' }}" disabled>
+                            </div>
+                            <div class="col-md-6">
                                 <label class="form-label">BL/AWB No.</label>
-                                <input type="text" class="form-control" value="{{ $selected->blnum }}" disabled style="background-color: #e9ecef;">
+                                <input type="text" class="form-control" value="{{ $selected->blnum }}" disabled>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Shipping Line</label>
-                                <input type="text" class="form-control" value="{{ $selected->shpln }}" disabled style="background-color: #e9ecef;">
+                                <input type="text" class="form-control" value="{{ $selected->shpln }}" disabled>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Vessel</label>
-                                <input type="text" class="form-control" value="{{ $selected->vesel }}" disabled style="background-color: #e9ecef;">
+                                <input type="text" class="form-control" value="{{ $selected->vesel }}" disabled>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Supplier</label>
-                                <input type="text" class="form-control" value="{{ $selected->supna }}" disabled style="background-color: #e9ecef;">
+                                <input type="text" class="form-control" value="{{ $selected->supna }}" disabled>
                             </div>
                             <div class="col-md-6">
                                 <label for="fkdate" class="form-label">LCP Date (mm/dd/yyyy) <span class="text-danger">*</span></label>

@@ -96,7 +96,7 @@ class LcpCalculationController extends Controller
                         ->where('formc', $formc)
                         ->where('rinum', $rinum)
                         ->orderBy('invno')
-                        ->get(['invno', 'frate']);
+                        ->get(['invno', 'frate', 'curco']);
                 }
             }
         }
@@ -121,7 +121,7 @@ class LcpCalculationController extends Controller
             ->where('formc', $formc)
             ->where('rinum', $rinum)
             ->orderBy('invno')
-            ->get(['invno', 'frate']);
+            ->get(['invno', 'frate', 'curco']);
 
         return view('purchasing.lcp_calculation.lcp_calculation_edit', compact('ri', 'invoices'));
     }
