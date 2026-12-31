@@ -72,7 +72,8 @@
                             </div>
                             <div class="col-md-6">
                                 <label for="frate" class="form-label">LCP Rate <span class="text-danger">*</span></label>
-                                <input type="text" name="frate" id="frate" class="form-control" value="{{ old('frate') ?? (($invoices->first()->frate ?? null) !== null ? number_format((float) $invoices->first()->frate, 2, ',', '.') : '') }}" placeholder="Contoh: 15.750,0000" required>
+                            <input type="text" id="frate_display" class="form-control" inputmode="decimal" autocomplete="off" placeholder="Rp 0,00" required>
+                            <input type="hidden" name="frate" id="frate" value="{{ old('frate', ($invoices->first()->frate ?? null) !== null ? number_format((float) $invoices->first()->frate, 2, ',', '') : '') }}">
                                 @error('frate')<span class="text-danger">{{ $message }}</span>@enderror
                             </div>
                         </div>
@@ -108,6 +109,66 @@
 @endsection
 
 @push('scripts')
+<script>
+$(function () {
+    const display = document.getElementById('frate_display');
+    const hidden = document.getElementById('frate');
+    if (!display || !hidden) return;
+
+    function parseRate(value) {
+        let clean = String(value ?? '').replace(/[^\d.,-]/g, '').replace(/-/g, '');
+        if (!clean) return null;
+
+        if (clean.includes(',') && clean.includes('.')) {
+            clean = clean.replace(/\./g, '').replace(',', '.');
+        } else if (clean.includes(',')) {
+            const lastComma = clean.lastIndexOf(',');
+            clean = clean.slice(0, lastComma).replace(/,/g, '') + '.' + clean.slice(lastComma + 1);
+        } else if ((clean.match(/\./g) || []).length > 1) {
+            const lastDot = clean.lastIndexOf('.');
+            clean = clean.slice(0, lastDot).replace(/\./g, '') + '.' + clean.slice(lastDot + 1);
+        } else if (clean.includes('.')) {
+            const [whole, fraction = ''] = clean.split('.');
+            if (fraction.length === 3 && whole.length <= 3) clean = whole + fraction;
+        }
+
+        const number = Number(clean);
+        return Number.isFinite(number) ? number : null;
+    }
+
+    function saveRawValue(value) {
+        const number = parseRate(value);
+        hidden.value = number === null ? '' : number.toFixed(2).replace('.', ',');
+        return number;
+    }
+
+    function showRupiah(value) {
+        const number = parseRate(value);
+        display.value = number === null ? '' : new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(number);
+    }
+
+    display.addEventListener('focus', function () {
+        const number = parseRate(hidden.value);
+        display.value = number === null ? '' : number.toFixed(2).replace('.', ',');
+    });
+
+    display.addEventListener('input', function () {
+        saveRawValue(display.value);
+    });
+
+    display.addEventListener('blur', function () {
+        const number = saveRawValue(display.value);
+        showRupiah(number === null ? '' : number);
+    });
+
+    showRupiah(hidden.value);
+});
+</script>
 <script>
 $(function () {
     $('#lcpForm').on('submit', function (event) {

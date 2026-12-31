@@ -48,7 +48,7 @@ class LcpCalculationController extends Controller
             ->editColumn('supna', fn ($row) => $row->supna ?: '-')
             ->editColumn('blnum', fn ($row) => $row->blnum ?: '-')
             ->editColumn('fkdate', fn ($row) => $row->fkdate ? Carbon::parse($row->fkdate)->format('d/m/Y') : '-')
-            ->editColumn('frate', fn ($row) => $row->frate !== null ? number_format((float) $row->frate, 2, ',', '.') : '-')
+            ->editColumn('frate', fn ($row) => $row->frate !== null ? 'Rp ' . number_format((float) $row->frate, 2, ',', '.') : '-')
             ->addColumn('action', function ($row) {
                 $url = route('lcp_calculation.edit', [
                     'braco' => $row->braco,
